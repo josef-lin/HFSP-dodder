@@ -5,11 +5,11 @@ I am also working on a PDE model for the growth trajectory of dodder, balancing 
 
 ## Environment & Key Commands
 ### Python
-- Environment: `venv` (dependencies in `requirements.txt`) — always run commands via `.venv/bin/python`
-  - Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`
-- Run tests: `pytest` (single file: `pytest tests/test_file.py`)
-- Lint & format: `ruff check . && ruff format --check .` (or `flake8` / `black`)
-- Typecheck: `mypy src/`
+- Environment: the conda environment **`dodder`** (`/zfs/users/jyylin/jyylin/anaconda3/envs/dodder`; dependencies in `requirements.txt`). Always run Python commands through it, e.g. `conda run -n dodder python script.py`, `conda run -n dodder pytest`. Never install into `base` or create a separate `.venv`.
+  - Install/update dependencies: `conda run -n dodder pip install -r requirements.txt`
+- Run tests: `conda run -n dodder pytest` (single file: `conda run -n dodder pytest tests/test_file.py`)
+- Lint & format: `conda run -n dodder ruff check . && conda run -n dodder ruff format --check .`
+- Typecheck: `conda run -n dodder mypy src/`
 
 ### MATLAB (Headless / CLI Mode)
 - Always run MATLAB in batch/headless mode over SSH (never launch the GUI):

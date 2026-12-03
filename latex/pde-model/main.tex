@@ -1,0 +1,784 @@
+
+\documentclass[12pt]{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\usepackage{bm}
+\usepackage{cleveref}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\geometry{margin=1in}
+
+
+\title{A Coupled Calcium Transport and Tip Growth Model}
+\author{Joseph Lin}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{1-D Model -- Tip growth on active growth region}
+\subsection{Kinematics of Growth}
+We consider a one-dimensional growing structure described using two coordinate systems: a reference (material) coordinate $S_0$ and a current spatial coordinate $s$.
+The mapping between these configurations is given by
+\begin{equation}
+s=s(S_0,t),
+\end{equation}
+where $t$ denotes time.
+
+The local deformation gradient is defined as
+\begin{equation}
+\boxed{
+\gamma(S_0,t)=\frac{\partial s}{\partial S_0}.
+}
+\end{equation}
+The quantity $\gamma$ describes the local change in length of a material element during growth. In particular, $\gamma=1$ corresponds to the undeformed configuration, whereas $\gamma>1$ indicates local extension.
+
+Integrating the deformation gradient gives the spatial position of a material point:
+\begin{equation}
+s(S_0,t)
+=
+\int_0^{S_0}\gamma(\xi,t)\,d\xi,
+\end{equation}
+where the origin is fixed such that $s(0,t)=0$.
+
+We assume that growth is driven by a local mechanism that changes the deformation gradient over time. Growth is restricted to a region of fixed length $a$ measured in the current spatial configuration.
+Consequently, as the tip advances, material points that were previously within the growth region may move outside it and cease growing. New material points subsequently enter the active growth region.
+
+\subsection{Evolution of the Deformation Gradient}
+We describe the evolution of the deformation gradient using a general growth law:
+\begin{equation}
+\boxed{
+\frac{\partial\gamma}{\partial t}
+=
+G(\gamma,s,C).
+}
+\end{equation}
+The function $G$ represents the local growth mechanism and determines how the deformation gradient evolves over time.
+For simplicity, we assume that growth occurs only within the active tip region:
+\begin{equation}
+0\leq s(S_0,t)\leq a.
+\end{equation}
+We therefore define the growth law as
+\begin{equation}
+G(\gamma,s,C)
+=
+\begin{cases}
+k_\gamma f(C)\gamma,
+& 0\leq s\leq a,\\
+0,
+& s>a,
+\end{cases}
+\end{equation}
+where $k_\gamma$ is a growth rate constant and $f(C)$ describes the dependence of growth on
+calcium concentration. 
+
+For a saturating calcium response, we choose
+\begin{equation}
+f(C)=\frac{C}{K_C+C},
+\end{equation}
+where $K_C$ is the half-saturation concentration. This represents the Michaelis-Menten uptake. 
+
+Defining the active tip region with a characteristic function: 
+\begin{equation}
+\chi(s)=
+\begin{cases}
+1, & 0\leq s\leq a,\\
+0, & s>a,
+\end{cases}
+\end{equation}
+the resulting evolution equation is
+\begin{equation}
+\boxed{
+\frac{\partial\gamma}{\partial t}
+=
+k_\gamma
+\displaystyle\frac{C}{K_C+C}\gamma  \chi(s(S_0, t)).
+}
+\end{equation}
+
+Thus, calcium regulates the evolution of the deformation gradient within the active growth region, while material outside this region retains its existing deformation.
+
+\subsection{Calcium Transport}
+Let $C(S_0,t)$ denote the free calcium concentration per unit current volume. Calcium transport is described by diffusion, removal, and localised influx at the tip.
+
+In the current spatial configuration, the diffusion equation is
+\begin{equation}
+\left. \frac{\partial C}{\partial t} \right|_{s}
+=
+D\frac{\partial^2 C}{\partial s^2}
+-r(C,s),
+\label{eq:C-curr}
+\end{equation}
+where $D$ is the calcium diffusion coefficient and $r$ is the rate of calcium removal.
+We choose the removal rate to follow that of growth, also allowed only in the tip region, which gives 
+\begin{equation}
+r(C,s)
+=
+k_c
+\displaystyle\frac{C}{K_C+C}
+\chi(s)
+\end{equation}
+where $k_c$ represents the maximum calcium removal rate.
+
+To express calcium transport in the reference configuration, we use the deformation mapping
+\begin{equation}
+\frac{\partial s}{\partial S_0}=\gamma.
+\end{equation}
+By the chain rule,
+\begin{equation}
+\frac{\partial}{\partial s}
+=
+\frac{1}{\gamma}
+\frac{\partial}{\partial S_0}.
+\end{equation}
+Applying this transformation to the calcium concentration gradient gives
+\begin{equation}
+\frac{\partial C}{\partial s}
+=
+\frac{1}{\gamma}
+\frac{\partial C}{\partial S_0}.
+\end{equation}
+Therefore, the diffusion operator in the reference
+configuration becomes
+\begin{equation}
+\frac{\partial}{\partial s}\left(D\frac{\partial C}{\partial s}\right)
+=
+\frac{1}{\gamma}
+\frac{\partial}{\partial S_0}
+\left(
+\frac{D}{\gamma}
+\frac{\partial C}{\partial S_0}
+\right).
+\end{equation}
+The factor $D/\gamma$ accounts for the change in spatial gradients due to deformation, while the
+outer factor $1/\gamma$ converts the diffusion operator back to the reference-coordinate basis.
+
+Thus, we can rewrite the current-configuration equation \cref{eq:C-curr} in the reference-configuration as 
+\begin{equation}
+\gamma \left. \frac{\partial C}{\partial t} \right|_{s}
+=
+\frac{\partial}{\partial S_0}
+\left(
+\frac{D}{\gamma}
+\frac{\partial C}{\partial S_0}
+\right)
+-\gamma r.
+\end{equation}
+The material is growing, so we account for the fact that the time derivative at a fixed reference point is not the same as the derivative at a fixed current position. Thus, we consider the material derivative 
+\begin{equation}
+\left. \frac{\partial C}{\partial t} \right|_{S_0} = \left. \frac{\partial C}{\partial t} \right|_{s} + \left. \frac{\partial s}{\partial t} \right|_{S_0} \frac{\partial C}{\partial s},
+\end{equation}
+where $\left. \frac{\partial s}{\partial t} \right|_{S_0}$ serves as the velocity. 
+Also, 
+\begin{equation}
+\left. \frac{\partial(\gamma C)}{\partial t} \right|_{S_0} 
+= 
+\gamma \left. \frac{\partial C}{\partial t} \right|{S_0}
++ C \left. \frac{\partial \gamma}{\partial t} \right|_{S_0}.
+\end{equation}
+Together, the calcium conservation requires the reference-coordinate mass balance to be written as 
+\begin{equation}
+\boxed{
+\frac{\partial(\gamma C)}{\partial t}
+=
+\frac{\partial}{\partial S_0}
+\left(
+\frac{D}{\gamma}
+\frac{\partial C}{\partial S_0}
+\right)
++ \gamma
+\displaystyle\frac{C}{K_C+C}(k_\gamma C - k_c)
+\chi(s(S_0, t)).
+}
+\end{equation}
+
+\subsection{Initial Conditions}
+We consider an initially undeformed configuration:
+\begin{equation}
+s(S_0,0)=S_0,
+\end{equation}
+\begin{equation}
+\gamma(S_0,0)=1.
+\end{equation}
+The initial calcium concentration is prescribed as
+\begin{equation}
+C(S_0,0)=C_0(S_0).
+\end{equation}
+
+\paragraph{Model 1: Calcium uptake from root}
+Calcium is continuously supplied at the root through a prescribed influx $J_R$:
+\begin{equation}
+\left.
+\frac{D}{\gamma}
+\frac{\partial C}{\partial S_0}
+\right|_{S_0=0}=0,
+\qquad
+\left.
+\frac{D}{\gamma}
+\frac{\partial C}{\partial S_0}
+\right|_{S_0=L_0}=J_R.
+\end{equation}
+
+\paragraph{Model 2: Rootless plant with initial calcium reserve} 
+Calcium is initially distributed throughout the structure, with no subsequent calcium uptake. No-flux boundary conditions are imposed at both ends:
+\begin{equation}
+\left.
+\frac{D}{\gamma}
+\frac{\partial C}{\partial S_0}
+\right|_{S_0=0}=0,
+\qquad
+\left.
+\frac{D}{\gamma}
+\frac{\partial C}{\partial S_0}
+\right|_{S_0=L_0}=0.
+\end{equation}
+
+In both models, the active growth region is defined by
+\begin{equation}
+0\leq s(S_0,t)\leq a.
+\end{equation}
+
+Its physical length remains constant, while the material points occupying it change over time. In Model 2, growth ceases locally when the calcium concentration falls below the critical threshold $C_{\mathrm{crit}}$.
+\begin{equation}
+\frac{\partial\gamma}{\partial t}
+=
+k_\gamma
+\frac{C}{K_C+C}
+\gamma\chi(s)
+\mathbf{1}_{C>C_{\mathrm{crit}}}.
+\end{equation}
+
+Together, these models describe the coupling between calcium transport, local deformation, and tip growth, allowing comparison between growth sustained by continuous calcium uptake and growth supported by an initial calcium reserve.
+
+\section{1-D Model -- Moving Boundary Growth Model}
+
+\subsection{Moving-Boundary Growth Model}
+We consider a second description of growth in which the spatial configuration of a one-dimensional structure evolves over time through the motion of its boundary. Rather than describing growth through a deformation gradient over a fixed reference domain, we adopt a moving-boundary formulation in which the physical position of the structure changes as growth occurs.
+
+The current spatial configuration is parameterised by
+\begin{equation}
+x=x(s,t),
+\end{equation}
+where $s\in[0,1]$ is a dimensionless spatial parameter and $t\in[0,T_{\max}]$ denotes time. The physical position of each point within the structure is therefore described by the mapping $x(s,t)$.
+The structure occupies the spatial interval
+\begin{equation}
+0\leq x\leq L(t).
+\end{equation}
+We assume that the growing tip remains fixed at the spatial origin,
+\begin{equation}
+x(0,t)=0.
+\end{equation}
+The opposite boundary, corresponding to the base of the structure, moves as growth occurs. We therefore define the position of the moving base as
+\begin{equation}
+L(t)=x(1,t).
+\end{equation}
+
+The evolution of this boundary describes the growth of the structure. In particular, the boundary velocity is given by
+\begin{equation}
+\boxed{
+\dot{L}(t)=\frac{dL}{dt}
+=\frac{\partial x}{\partial t}(1,t),
+}
+\end{equation}
+which represents the rate at which the base moves through space. Growth at the tip pushes the existing structure towards increasing spatial coordinates, resulting in $\dot{L}>0$.
+
+
+\subsection{Calcium Transport}
+Let $C(x,t)$ denote the free calcium concentration per unit current volume. Calcium transport occurs within the evolving spatial configuration and is governed by diffusion and the motion of the structure.
+
+The spatial domain is given by
+\begin{equation}
+0\leq x\leq L(t),
+\end{equation}
+where the growing tip is located at $x=0$ and the moving base is located at $x=L(t)$.
+To express the calcium transport equation on the fixed computational interval $s\in[0,1]$, we recall the spatial mapping $x=x(s,t)$, with boundary conditions
+\begin{equation}
+x(0,t)=0,
+\qquad
+x(1,t)=L(t).
+\end{equation}
+Assuming a linear spatial mapping, we obtain
+\begin{equation}
+x(s,t)=sL(t).
+\end{equation}
+
+The spatial Jacobian is therefore
+\begin{equation}
+J(s,t)=\frac{\partial x}{\partial s}=L(t),
+\end{equation}
+and the velocity of the moving computational coordinate is given by
+\begin{equation}
+x_t(s,t)=s\dot{L}(t).
+\end{equation}
+
+We define the calcium concentration in the computational coordinate as
+\begin{equation}
+c(s,t)=C(x(s,t),t).
+\end{equation}
+Calcium conservation in the current spatial configuration is described by
+\begin{equation}
+\frac{\partial C}{\partial t}
++
+\frac{\partial(vC)}{\partial x}
+=
+D\frac{\partial^2 C}{\partial x^2},
+\end{equation}
+where $v(x,t)$ denotes the velocity associated with the motion of the structure.
+
+Assuming a linearly distributed velocity field consistent with the motion of the base, we have
+\begin{equation}
+v(s,t)=s\dot{L}(t).
+\end{equation}
+Transforming the calcium conservation equation to the computational coordinate gives
+\begin{equation}
+\boxed{
+\frac{\partial c}{\partial t}
++
+\frac{\dot{L}(t)}{L(t)}c
+=
+\frac{D}{L(t)^2}
+\frac{\partial^2c}{\partial s^2}.
+}
+\end{equation}
+This equation accounts for calcium diffusion and the motion of the structure on the fixed computational domain.
+
+\subsection{Calcium Uptake at the Growing Tip}
+Calcium uptake is assumed to occur exclusively at the growing tip, located at
+\begin{equation}
+x=0.
+\end{equation}
+We introduce a boundary uptake flux of the form
+\begin{equation}
+J_{\mathrm{tip}}(C)
+=
+k_{\mathrm{tip}}
+\frac{C}{K_C+C},
+\end{equation}
+where $k_{\mathrm{tip}}$ characterises the maximum calcium uptake flux.
+At the growing tip, the calcium boundary condition is therefore
+\begin{equation}
+D\frac{\partial C}{\partial x}
+\bigg|_{x=0}
+=
+k_{\mathrm{tip}}
+\frac{C_{\mathrm{tip}}}{K_C+C_{\mathrm{tip}}},
+\end{equation}
+where
+\begin{equation}
+C_{\mathrm{tip}}(t)
+=
+C(0,t)
+=
+c(0,t).
+\end{equation}
+In the computational coordinate, this becomes
+\begin{equation}
+\boxed{
+\frac{D}{L(t)}
+\frac{\partial c}{\partial s}(0,t)
+=
+k_{\mathrm{tip}}
+\frac{c(0,t)}{K_C+c(0,t)}.
+}
+\end{equation}
+
+At the opposite boundary, corresponding to the moving base $x=L(t)$, we impose a no-flux condition:
+\begin{equation}
+\boxed{
+\frac{\partial c}{\partial s}(1,t)=0.
+}
+\end{equation}
+
+\subsection{Calcium-Dependent Boundary Growth}
+Growth is represented directly through the motion of the base rather than through the evolution of the deformation gradient.
+
+We assume that the growth velocity depends on the local calcium concentration at the growing tip through a saturating response function. The boundary evolution is therefore described by
+\begin{equation}
+\boxed{
+\frac{dL}{dt}
+=
+v_{\max}
+\frac{C_{\mathrm{tip}}}{K_C+C_{\mathrm{tip}}},
+}
+\end{equation}
+where $v_{\max}$ is the maximum growth velocity and
+\begin{equation}
+C_{\mathrm{tip}}(t)=c(0,t).
+\end{equation}
+The positive sign reflects the convention that growth at the fixed tip pushes the structure towards increasing spatial coordinates, resulting in an increasing position of the moving base.
+
+Thus, the moving-boundary formulation describes growth through the calcium-dependent motion of the base, while calcium transport and removal are governed by diffusion, structural motion and uptake at the fixed growing tip.
+
+\section{Numerical Methods}
+The governing equations form a coupled system of partial differential equations (PDEs), which are solved numerically using the Method of Lines (MOL). This involves discretising the spatial domain using finite differences, resulting in a system of ordinary differential equations (ODEs) that can subsequently be integrated in time.
+
+\subsection{Numerical Implementation of the Tip Growth Models}
+
+\subsubsection{Model Parameters}
+The model parameters used in the simulations are summarised in Table~\ref{tab:parameters}.
+\begin{table}[htbp]
+\centering
+\caption{Model parameters used in the numerical simulations.}
+\label{tab:parameters}
+\begin{tabular}{lll}
+\hline
+Parameter & Description & Value \\
+\hline
+$L_0$ & Reference length & $100$ \\
+$N$ & Number of spatial grid points & $201$ \\
+$D$ & Calcium diffusion coefficient & $1.0$ \\
+$k_c$ & Calcium removal rate & $0.05$ \\
+$J_R$ & Root calcium influx & $0.5$ \\
+$k_\gamma$ & Growth rate constant & $0.02$ \\
+$K_c$ & Calcium half-saturation constant & $1.0$ \\
+$C_{\mathrm{init}}$ & Initial calcium concentration & $1.0$ \\
+$C_{\mathrm{crit}}$ & Critical calcium concentration & $0.1$ \\
+$a$ & Active growth region length & $10$ \\
+$T_{\mathrm{final}}$ & Final simulation time & $100$ \\
+\hline
+\end{tabular}
+\end{table}
+The initial deformation gradient is set to $\gamma(S_0,0)=1$, corresponding to an initially undeformed configuration. The initial calcium concentration is assumed to be spatially uniform, with $C(S_0,0)=C_{\mathrm{init}}$. The simulations are performed over the time interval $0\leq t\leq T_{\mathrm{final}}$.
+
+\subsubsection{Spatial Discretisation}
+The reference spatial domain is discretised into $N=201$ equally spaced grid points over $0\leq S_0\leq L_0$. The spatial grid spacing is therefore
+\begin{equation}
+\Delta S_0 = \frac{L_0}{N-1} = \frac{100}{200}=0.5.
+\end{equation}
+Spatial derivatives in the calcium transport equation are approximated using a flux-based finite difference method. Defining the diffusion coefficient in the reference configuration as
+\begin{equation}
+A_i = \frac{D}{\gamma_i},
+\end{equation}
+the coefficient at the midpoint between adjacent grid points is approximated using an arithmetic average:
+\begin{equation}
+A_{i+1/2} = \frac{A_i+A_{i+1}}{2}.
+\end{equation}
+The calcium concentration gradient at the cell face is approximated using a central finite difference:
+\begin{equation}
+\left.\frac{\partial C}{\partial S_0}\right|_{i+1/2}
+\approx
+\frac{C_{i+1}-C_i}{\Delta S_0}.
+\end{equation}
+The corresponding diffusive flux is
+\begin{equation}
+F_{i+1/2}
+=
+A_{i+1/2}
+\frac{C_{i+1}-C_i}{\Delta S_0}.
+\end{equation}
+
+The diffusion operator is then approximated by taking the difference between neighbouring fluxes:
+\begin{equation}
+\left[
+\frac{\partial}{\partial S_0}
+\left(
+\frac{D}{\gamma}
+\frac{\partial C}{\partial S_0}
+\right)
+\right]_i
+\approx
+\frac{F_{i+1/2}-F_{i-1/2}}{\Delta S_0}.
+\end{equation}
+This flux-based discretisation provides a conservative treatment of calcium diffusion across the spatial grid.
+
+\subsubsection{Method of Lines}
+Following spatial discretisation, the PDE system is converted into a system of ODEs in time using the Method of Lines. To simplify the numerical implementation, the conserved calcium variable is introduced as
+\begin{equation}
+q=\gamma C,
+\end{equation}
+allowing the calcium concentration to be recovered from
+\begin{equation}
+C=\frac{q}{\gamma}.
+\end{equation}
+The numerical state vector is consequently defined as
+\begin{equation}
+\mathbf{y}(t)=
+\begin{bmatrix}
+q_1 & \cdots & q_N &
+\gamma_1 & \cdots & \gamma_N
+\end{bmatrix}^{T}.
+\end{equation}
+The resulting system contains $2N=402$ coupled ODEs. The discretised calcium equation is
+\begin{equation}
+\frac{dq_i}{dt}
+=
+\frac{F_{i+1/2}-F_{i-1/2}}{\Delta S_0}
+- \gamma_i k_c \frac{C_i}{K_C+C_i}\chi_i,
+\end{equation}
+while the deformation equation for Model 1 becomes
+\begin{equation}
+\frac{d\gamma_i}{dt}
+=
+k_\gamma
+\frac{C_i}{K_c+C_i}
+\gamma_i\chi_i.
+\end{equation}
+For Model 2, growth is additionally restricted by the critical calcium concentration:
+\begin{equation}
+\frac{d\gamma_i}{dt}
+=
+k_\gamma
+\frac{C_i}{K_c+C_i}
+\gamma_i\chi_i
+H(C_i-C_{\mathrm{crit}}),
+\end{equation}
+where $H$ represents the threshold activation function, implemented numerically using a logical condition.
+
+The current spatial coordinate is reconstructed at each time step through numerical integration of the deformation gradient:
+\begin{equation}
+s(S_0,t)=\int_0^{S_0}\gamma(\xi,t)\,d\xi.
+\end{equation}
+This integration is performed in MATLAB using the cumulative trapezoidal integration function \texttt{cumtrapz}.
+
+\subsubsection{Time Integration}
+The resulting system of ODEs is integrated using MATLAB's implicit variable-step solver \texttt{ode15s}. This solver is suitable for potentially stiff systems of differential equations, which may arise due to the different timescales associated with calcium diffusion and tissue growth.
+
+The simulation is performed over the interval
+\begin{equation}
+0\leq t\leq 100.
+\end{equation}
+The solver is configured with a relative tolerance of $10^{-6}$, an absolute tolerance of $10^{-8}$, and a maximum time step of $0.5$. These settings are specified through MATLAB's \texttt{odeset} function and control the accuracy and temporal resolution of the numerical integration.
+
+The numerical solution is subsequently used to reconstruct the calcium concentration, deformation gradient, and current spatial configuration at each computed time point.
+
+
+\subsection{Numerical Implementation of the Moving-Boundary Model}
+
+For the moving-boundary model, the spatial domain evolves over time due to the motion of the base of the structure. Unlike the deformation-based formulation, where growth is described through the evolution of the deformation gradient $\gamma$, growth is represented directly through the position of the moving boundary $L(t)$.
+
+The physical spatial domain is given by
+\begin{equation}
+0\leq x\leq L(t),
+\end{equation}
+where the growing tip remains fixed at $x=0$ and the base moves towards increasing spatial coordinates.
+
+To facilitate numerical solution, the spatial domain is mapped onto the fixed computational interval $s\in[0,1]$ using
+\begin{equation}
+x(s,t)=sL(t).
+\end{equation}
+
+The spatial Jacobian and mesh velocity are consequently given by
+\begin{equation}
+J(s,t)=L(t),
+\qquad
+x_t(s,t)=s\dot{L}(t).
+\end{equation}
+
+\subsubsection{Spatial Discretisation}
+
+The computational domain is discretised into $N=201$ equally spaced grid points over $0\leq s\leq 1$. The spatial grid spacing is therefore
+\begin{equation}
+\Delta s=\frac{1}{N-1}=\frac{1}{200}=0.005.
+\end{equation}
+
+The calcium concentration is approximated at each grid point as
+\begin{equation}
+c_i(t)=c(s_i,t),
+\qquad i=1,\ldots,N.
+\end{equation}
+
+The second spatial derivative in the calcium transport equation is approximated using central finite differences. At interior grid points, this gives
+\begin{equation}
+\left.\frac{\partial^2c}{\partial s^2}\right|_i
+\approx
+\frac{c_{i+1}-2c_i+c_{i-1}}{\Delta s^2}.
+\end{equation}
+
+At the growing tip, located at $s=0$, the calcium uptake boundary condition is
+\begin{equation}
+\frac{D}{L(t)}
+\frac{\partial c}{\partial s}(0,t)
+=
+k_{\mathrm{tip}}
+\frac{c(0,t)}{K_C+c(0,t)}.
+\end{equation}
+
+Rearranging gives the boundary gradient
+\begin{equation}
+\left.\frac{\partial c}{\partial s}\right|_{s=0}
+=
+\frac{L(t)k_{\mathrm{tip}}}{D}
+\frac{c_1}{K_C+c_1}.
+\end{equation}
+
+This boundary condition is incorporated into the finite difference approximation using a ghost grid point. The resulting approximation for the second derivative at the growing tip is
+\begin{equation}
+\left.\frac{\partial^2c}{\partial s^2}\right|_1
+\approx
+\frac{2(c_2-c_1)}{\Delta s^2}
+-
+\frac{2L(t)k_{\mathrm{tip}}}{D\Delta s}
+\frac{c_1}{K_C+c_1}.
+\end{equation}
+
+At the opposite boundary, corresponding to the moving base at $s=1$, a no-flux condition is imposed:
+\begin{equation}
+\left.\frac{\partial c}{\partial s}\right|_{s=1}=0.
+\end{equation}
+
+Using a ghost grid point, the corresponding second derivative is approximated by
+\begin{equation}
+\left.\frac{\partial^2c}{\partial s^2}\right|_N
+\approx
+\frac{2(c_{N-1}-c_N)}{\Delta s^2}.
+\end{equation}
+
+\subsubsection{Method of Lines}
+
+Following spatial discretisation, the calcium transport PDE is converted into a system of ODEs using the Method of Lines.
+
+The governing calcium transport equation in the computational coordinate is
+\begin{equation}
+\frac{\partial c}{\partial t}
+=
+\frac{D}{L(t)^2}
+\frac{\partial^2c}{\partial s^2}
+-
+\frac{\dot{L}(t)}{L(t)}c.
+\end{equation}
+
+Applying the finite difference approximations gives
+\begin{equation}
+\boxed{
+\frac{dc_i}{dt}
+=
+\frac{D}{L(t)^2}
+\left(
+\frac{\partial^2c}{\partial s^2}
+\right)_i
+-
+\frac{\dot{L}(t)}{L(t)}c_i,
+}
+\end{equation}
+for $i=1,\ldots,N$, where the second derivative is evaluated using the appropriate interior or boundary approximation.
+
+The position of the moving boundary evolves according to the calcium-dependent growth law
+\begin{equation}
+\boxed{
+\frac{dL}{dt}
+=
+v_{\max}
+\frac{c_1}{K_C+c_1}.
+}
+\end{equation}
+
+The numerical state vector is therefore defined as
+\begin{equation}
+\mathbf{y}(t)=
+\begin{bmatrix}
+c_1 & \cdots & c_N & L
+\end{bmatrix}^{T}.
+\end{equation}
+
+Consequently, the moving-boundary model produces a system of $N+1=202$ coupled ODEs.
+
+The initial conditions are specified by
+\begin{equation}
+c(s,0)=C_{\mathrm{init}},
+\end{equation}
+and
+\begin{equation}
+L(0)=L_0.
+\end{equation}
+
+The physical spatial configuration is reconstructed at each time point using
+\begin{equation}
+x(s,t)=sL(t).
+\end{equation}
+
+\subsubsection{Time Integration}
+The resulting system of $N+1$ coupled ODEs is integrated using MATLAB's implicit variable-step solver \texttt{ode15s}, following the same numerical approach as the deformation-based model.
+
+The simulation is performed over the interval
+\begin{equation}
+0\leq t\leq T_{\mathrm{final}}.
+\end{equation}
+
+The solver is configured with a relative tolerance of $10^{-6}$, an absolute tolerance of $10^{-8}$, and a maximum time step of $0.5$. These settings are specified through MATLAB's \texttt{odeset} function.
+
+At each computed time point, the calcium concentration and moving boundary position are extracted from the numerical solution. The physical spatial configuration is then reconstructed using the spatial mapping $x(s,t)=sL(t)$.
+
+The resulting numerical solution is used to examine the evolution of calcium concentration, the position of the moving base, the total physical length of the structure, and the calcium-dependent growth velocity.
+
+\section{Results}
+The numerical results for both models are presented below. The results are compared in terms of total spatial length, calcium concentration and deformation profiles, and the evolution of the active growth region.
+
+\subsection*{Total Spatial Length}
+\Cref{fig:total_length} compares the evolution of total spatial length for Model 1 and Model 2.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Model-1/Total_Length.pdf}
+        \caption{Model 1: Root calcium uptake}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Model-2/Total_Length.pdf}
+        \caption{Model 2: Initial calcium reserve}
+    \end{subfigure}
+    \\
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Moving-Boundary-Model/Total_Length.pdf}
+        \caption{Model 3: Moving boundary model}
+    \end{subfigure}
+    \caption{Comparison of total spatial length, $L(t)$, over time for the three models.}
+    \label{fig:total_length}
+\end{figure}
+
+
+\subsection*{Calcium Concentration and Deformation Profiles}
+\Cref{fig:profiles} shows the calcium concentration and deformation gradient across the reference spatial domain at selected time points.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Model-1/Calcium_Deformation_Profiles.pdf}
+        \caption{Model 1: Root calcium uptake}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Model-2/Calcium_Deformation_Profiles.pdf}
+        \caption{Model 2: Initial calcium reserve}
+    \end{subfigure}
+    \\
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Moving-Boundary-Model/Calcium_Profiles_Computational.pdf}
+        \caption{Model 3: Moving boundary model}
+    \end{subfigure}
+    \caption{Comparison of calcium concentration and deformation gradient profiles at selected simulation times.}
+    \label{fig:profiles}
+\end{figure}
+
+
+\subsection*{Active Growth Region}
+\Cref{fig:active_region} compares the evolution of the active growth region for both models.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Model-1/Active_Growth_Region.pdf}
+        \caption{Model 1: Root calcium uptake}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Model-2/Active_Growth_Region.pdf}
+        \caption{Model 2: Initial calcium reserve}
+    \end{subfigure}
+    \caption{Comparison of the active growth region over time for the two models.}
+    \label{fig:active_region}
+\end{figure}
+
+
+
+\end{document}

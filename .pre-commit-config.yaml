@@ -1,0 +1,35 @@
+# Run locally once:  pip install pre-commit && pre-commit install
+# CI runs the same hooks on every push/PR (.github/workflows/ci.yml).
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-json
+        types: [jupyter]
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        # --enforce-all so CI checks every file, not just staged ones.
+        # 6 MB lets the existing ~5.4 MB camera images through.
+        args: [--maxkb=6000, --enforce-all]
+
+  - repo: https://github.com/kynan/nbstripout
+    rev: 0.9.2
+    hooks:
+      - id: nbstripout
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        types_or: [python, jupyter]
+
+  - repo: local
+    hooks:
+      - id: validate-notebooks
+        name: validate notebook schema
+        language: python
+        additional_dependencies: [nbformat]
+        types: [jupyter]
+        entry: >-
+          python -c "import sys, nbformat;
+          [nbformat.validate(nbformat.read(f, as_version=4)) for f in sys.argv[1:]]"

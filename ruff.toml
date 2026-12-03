@@ -1,0 +1,4 @@
+# Start small: real errors only (syntax errors, undefined names, unused imports/variables).
+# Widen `select` later, e.g. add "E", "W", "I", "B".
+[lint]
+select = ["F", "E9"]

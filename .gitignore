@@ -245,3 +245,5 @@ latex/*/*.pdf
 /matlab/Moving-Boundary-Model/
 /matlab/Model-1/
 /matlab/Model-2/
+/matlab/Limit-Convergence-Model-*/
+/matlab/*.log

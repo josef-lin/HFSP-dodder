@@ -36,10 +36,11 @@ I am also working on a PDE model for the growth trajectory of dodder, balancing 
   - `data/synthetic/` — MATLAB synthetic curve generators (`synthetic_curve.m`, `test_curve.m`)
   - `data/test-images/` — sample camera and iPhone test images
 - `matlab/` — MATLAB code for the PDE growth model
+  - `matlab/tipGrowth1d.m` — 1-D tip-growth model on the active growth region (deformation gradient + calcium transport); `model = 1` root calcium uptake, `model = 2` initial calcium reserve; writes figures to `Model-1/` / `Model-2/` (gitignored)
   - `matlab/tipBoundaryCode1d.m` — 1-D moving-boundary calcium-dependent growth model (MOL + finite differences + `ode15s`); writes figures to `Moving-Boundary-Model/` (gitignored)
 - `latex/` — LaTeX writeups, one self-contained folder per document (each synced with an Overleaf project)
   - `latex/pde-model/main.tex` — coupled calcium transport and tip growth model (1-D tip-growth Models 1 & 2, moving-boundary model, numerics, results)
-  - Figures for a writeup live in `latex/<doc>/images/<model>/` as vector PDFs exported from MATLAB
+  - Figures for a writeup live in `latex/<doc>/images/<model>/` as vector PDFs exported from MATLAB. Only commit the figures the `.tex` actually `\includegraphics`; to refresh them, rerun the MATLAB script and copy the regenerated PDFs from `matlab/<model>/` into `images/<model>/`.
 - `requirements.txt` — Python dependencies
 
 ## Git & Workflow Rules (CRITICAL)

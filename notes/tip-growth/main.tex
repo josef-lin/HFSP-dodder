@@ -1,0 +1,799 @@
+
+\documentclass[12pt]{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\geometry{margin=1in}
+
+
+\title{A Coupled Calcium Transport and Tip Growth Model}
+\author{Joseph Lin}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{1-D Model -- Tip growth on active growth region}
+\subsection{Kinematics of Growth}
+We consider a one-dimensional growing structure described using two coordinate systems: a reference (material) coordinate $S_0$ and a current spatial coordinate $s$.
+The mapping between these configurations is given by
+\begin{equation}
+s=s(S_0,t),
+\end{equation}
+where $t$ denotes time.
+
+The local deformation gradient is defined as
+\begin{equation}
+\boxed{
+\gamma(S_0,t)=\frac{\partial s}{\partial S_0}.
+}
+\end{equation}
+The quantity $\gamma$ describes the local change in length of a material element during growth. In particular, $\gamma=1$ corresponds to the undeformed configuration, whereas $\gamma>1$ indicates local extension.
+
+Integrating the deformation gradient gives the spatial position of a material point:
+\begin{equation}
+s(S_0,t)
+=
+\int_0^{S_0}\gamma(\xi,t)\,d\xi,
+\end{equation}
+where the origin is fixed such that $s(0,t)=0$.
+
+We assume that growth is driven by a local mechanism that changes the deformation gradient over time. Growth is restricted to a region of fixed length $a$ measured in the current spatial configuration.
+Consequently, as the tip advances, material points that were previously within the growth region may move outside it and cease growing. New material points subsequently enter the active growth region.
+
+\subsection{Evolution of the Deformation Gradient}
+We describe the evolution of the deformation gradient using a general growth law:
+\begin{equation}
+\boxed{
+\frac{\partial\gamma}{\partial t}
+=
+G(\gamma,s,C).
+}
+\end{equation}
+The function $G$ represents the local growth mechanism and determines how the deformation gradient evolves over time.
+For simplicity, we assume that growth occurs only within the active tip region:
+\begin{equation}
+0\leq s(S_0,t)\leq a.
+\end{equation}
+We therefore define the growth law as
+\begin{equation}
+G(\gamma,s,C)
+=
+\begin{cases}
+k_\gamma f(C)\gamma,
+& 0\leq s\leq a,\\
+0,
+& s>a,
+\end{cases}
+\end{equation}
+where $k_\gamma$ is a growth rate constant and $f(C)$ describes the dependence of growth on
+calcium concentration. 
+
+For a saturating calcium response, we choose
+\begin{equation}
+f(C)=\frac{C}{K_C+C},
+\end{equation}
+where $K_C$ is the half-saturation concentration. This represents the Michaelis-Menten uptake. 
+
+Defining the active tip region with a characteristic function: 
+\begin{equation}
+\chi(s)=
+\begin{cases}
+1, & 0\leq s\leq a,\\
+0, & s>a,
+\end{cases}
+\end{equation}
+the resulting evolution equation is
+\begin{equation}
+\boxed{
+\frac{\partial\gamma}{\partial t}
+=
+k_\gamma
+\displaystyle\frac{C}{K_C+C}\gamma  \chi(s(S_0, t)).
+}
+\end{equation}
+
+Thus, calcium regulates the evolution of the deformation gradient within the active growth region, while material outside this region retains its existing deformation.
+
+\subsection{Calcium Transport}
+Let $C(S_0,t)$ denote the free calcium concentration per unit current length. Calcium transport is described by diffusion, removal, and transport with the growing material.
+
+Material points move with velocity
+\begin{equation}
+v(s,t)=\left.\frac{\partial s}{\partial t}\right|_{S_0}.
+\end{equation}
+In the current spatial configuration, calcium conservation is therefore
+\begin{equation}
+\left. \frac{\partial C}{\partial t} \right|_{s}
++\frac{\partial (vC)}{\partial s}
+=
+D\frac{\partial^2 C}{\partial s^2}
+-r(C,s),
+\label{eq:C-curr}
+\end{equation}
+where $D$ is the calcium diffusion coefficient and $r$ is the rate of calcium removal. The advective term $\partial(vC)/\partial s$ accounts for calcium carried by the moving material.
+We choose the removal rate to follow that of growth, also allowed only in the tip region, which gives
+\begin{equation}
+r(C,s)
+=
+k_c
+\displaystyle\frac{C}{K_C+C}
+\chi(s),
+\end{equation}
+where $k_c$ represents the maximum calcium removal rate.
+
+To express calcium transport in the reference configuration, we use the deformation mapping
+\begin{equation}
+\frac{\partial s}{\partial S_0}=\gamma.
+\end{equation}
+By the chain rule,
+\begin{equation}
+\frac{\partial}{\partial s}
+=
+\frac{1}{\gamma}
+\frac{\partial}{\partial S_0}.
+\end{equation}
+Applying this transformation to the calcium concentration gradient gives
+\begin{equation}
+\frac{\partial C}{\partial s}
+=
+\frac{1}{\gamma}
+\frac{\partial C}{\partial S_0}.
+\end{equation}
+Therefore, the diffusion operator in the reference
+configuration becomes
+\begin{equation}
+\frac{\partial}{\partial s}\left(D\frac{\partial C}{\partial s}\right)
+=
+\frac{1}{\gamma}
+\frac{\partial}{\partial S_0}
+\left(
+\frac{D}{\gamma}
+\frac{\partial C}{\partial S_0}
+\right).
+\end{equation}
+The factor $D/\gamma$ accounts for the change in spatial gradients due to deformation, while the
+outer factor $1/\gamma$ converts the diffusion operator back to the reference-coordinate basis.
+
+The material is growing, so the time derivative at a fixed reference point differs from the derivative at a fixed current position. They are related by the material derivative
+\begin{equation}
+\left. \frac{\partial C}{\partial t} \right|_{S_0} = \left. \frac{\partial C}{\partial t} \right|_{s} + v \frac{\partial C}{\partial s}.
+\end{equation}
+Differentiating $\gamma=\partial s/\partial S_0$ in time at fixed $S_0$ also gives the local stretching rate:
+\begin{equation}
+\left.\frac{\partial \gamma}{\partial t}\right|_{S_0}
+=\frac{\partial v}{\partial S_0}
+=\gamma\frac{\partial v}{\partial s}.
+\end{equation}
+Hence
+\begin{equation}
+\left. \frac{\partial(\gamma C)}{\partial t} \right|_{S_0}
+=
+\gamma \left. \frac{\partial C}{\partial t} \right|_{S_0}
++ C \left. \frac{\partial \gamma}{\partial t} \right|_{S_0}
+=\gamma\left(\left.\frac{\partial C}{\partial t}\right|_s+v\frac{\partial C}{\partial s}+C\frac{\partial v}{\partial s}\right)
+=\gamma\left(\left.\frac{\partial C}{\partial t}\right|_s+\frac{\partial(vC)}{\partial s}\right).
+\end{equation}
+Substituting Eq.~\eqref{eq:C-curr}, calcium conservation in the reference configuration is
+\begin{equation}
+\boxed{
+\frac{\partial(\gamma C)}{\partial t}
+=
+\frac{\partial}{\partial S_0}
+\left(
+\frac{D}{\gamma}
+\frac{\partial C}{\partial S_0}
+\right)
+- \gamma k_c
+\displaystyle\frac{C}{K_C+C}
+\chi(s(S_0, t)).
+}
+\label{eq:q-ref}
+\end{equation}
+The quantity $\gamma C$ is calcium per unit reference length. It changes only through diffusive fluxes and removal: growth stretches material but does not create calcium.
+
+Expanding the left-hand side and using the growth law for $\partial\gamma/\partial t$ gives the equivalent non-conservative form
+\begin{equation}
+\gamma\left.\frac{\partial C}{\partial t}\right|_{S_0}
+=
+\frac{\partial}{\partial S_0}
+\left(
+\frac{D}{\gamma}
+\frac{\partial C}{\partial S_0}
+\right)
+- \gamma
+\frac{C}{K_C+C}\big(k_\gamma C + k_c\big)
+\chi(s(S_0, t)).
+\label{eq:C-noncons}
+\end{equation}
+The term $-\gamma f(C)k_\gamma C\chi$ represents dilution: a stretched material element holds the same amount of calcium in a larger length, so its concentration falls.
+
+\subsection{Initial Conditions}
+We consider an initially undeformed configuration:
+\begin{equation}
+s(S_0,0)=S_0,
+\end{equation}
+\begin{equation}
+\gamma(S_0,0)=1.
+\end{equation}
+The initial calcium concentration is prescribed as
+\begin{equation}
+C(S_0,0)=C_0(S_0).
+\end{equation}
+
+\paragraph{Model 1: Calcium uptake from root}
+Calcium is continuously supplied at the root through a prescribed influx $J_R$:
+\begin{equation}
+\left.
+\frac{D}{\gamma}
+\frac{\partial C}{\partial S_0}
+\right|_{S_0=0}=0,
+\qquad
+\left.
+\frac{D}{\gamma}
+\frac{\partial C}{\partial S_0}
+\right|_{S_0=L_0}=J_R.
+\end{equation}
+
+\paragraph{Model 2: Rootless plant with initial calcium reserve} 
+Calcium is initially distributed throughout the structure, with no subsequent calcium uptake. No-flux boundary conditions are imposed at both ends:
+\begin{equation}
+\left.
+\frac{D}{\gamma}
+\frac{\partial C}{\partial S_0}
+\right|_{S_0=0}=0,
+\qquad
+\left.
+\frac{D}{\gamma}
+\frac{\partial C}{\partial S_0}
+\right|_{S_0=L_0}=0.
+\end{equation}
+
+In both models, the active growth region is defined by
+\begin{equation}
+0\leq s(S_0,t)\leq a.
+\end{equation}
+
+Its physical length remains constant, while the material points occupying it change over time. Both models use the same growth law. They differ only in the calcium boundary condition at the root.
+
+Together, these models describe the coupling between calcium transport, local deformation, and tip growth, allowing comparison between growth sustained by continuous calcium uptake and growth supported by an initial calcium reserve.
+
+\section{The Limit $a\to 0$: Moving-Boundary Growth Model}
+\label{sec:limit}
+In the tip growth model, growth and calcium removal are confined to the region $0\leq s\leq a$. In this section we consider the limit $a\to 0$, in which the growth region shrinks onto the tip. We show that the tip growth model then reduces to a moving-boundary problem. The growth and removal terms become a point source at $s=0$, which turns into a boundary condition at the tip. The resulting moving-boundary problem is the moving-boundary growth model used in the remainder of this work.
+
+\subsection{Scaling of the Growth Region}
+If $a\to0$ with $k_\gamma$ and $k_c$ fixed, the total growth and removal in the tip region vanish, and the limit is trivial. We therefore scale the growth law with the size of the region:
+\begin{equation}
+G_a(\gamma,s,C)
+=\frac{1}{a}\,k_\gamma\frac{C}{K_C+C}\,\gamma\,\chi_{[0,a]}(s),
+\end{equation}
+so that the integrated growth rate over the region stays finite:
+\begin{equation}
+\int_0^a G_a\,ds\;\approx\;k_\gamma\frac{C}{K_C+C}\,\gamma.
+\end{equation}
+As $a\to0$,
+\begin{equation}
+\frac{1}{a}\chi_{[0,a]}(s)\;\longrightarrow\;\delta(s),
+\end{equation}
+where $\delta(s)$ is understood as a one-sided limit, with $\int_0^\varepsilon\delta(s)\,ds=1$ for every $\varepsilon>0$. The growth law becomes
+\begin{equation}
+\boxed{
+G(\gamma,s,C)=k_\gamma\frac{C}{K_C+C}\,\gamma\,\delta(s).
+}
+\end{equation}
+The removal term is scaled in the same way: $\chi(s)$ is replaced by $a\,\delta(s)$, and the factor $a$ is absorbed into $k_c$. In this section $k_\gamma$ and $k_c$ are therefore rates per growth region, with units of velocity and flux. They correspond to $a\,k_\gamma$ and $a\,k_c$ of the finite-$a$ model; for the values in Table~\ref{tab:parameters} these are $0.2$ and $0.5$.
+
+\subsection{Calcium Balance with a Point Source}
+To pass to the limit, we use the non-conservative form~\eqref{eq:C-noncons} of the calcium balance. Writing
+\begin{equation}
+R(C,\gamma)=-\gamma\frac{C}{K_C+C}\big(k_\gamma C+k_c\big),
+\end{equation}
+it reads
+\begin{equation}
+\gamma\left.\frac{\partial C}{\partial t}\right|_{S_0}
+=\frac{\partial}{\partial S_0}\left(\frac{D}{\gamma}\frac{\partial C}{\partial S_0}\right)
++R(C,\gamma)\,\chi(s).
+\label{eq:C-material}
+\end{equation}
+The growth term enters $R$ as a sink, $-\gamma f(C)k_\gamma C$, because growth dilutes calcium. It has the same sign as removal.
+
+\paragraph{Current-coordinate form.}
+Dividing Eq.~\eqref{eq:C-material} by $\gamma$ and using $\partial_{S_0}=\gamma\,\partial_s$ gives
+\begin{equation}
+\frac{DC}{Dt}
+=\frac{\partial}{\partial s}\left(D\frac{\partial C}{\partial s}\right)
+-\frac{C}{K_C+C}\big(k_\gamma C+k_c\big)\chi(s),
+\label{eq:C-material-current}
+\end{equation}
+where $DC/Dt=\partial_tC|_{S_0}$ is the material derivative. Replacing $\chi(s)$ by $\delta(s)$, with the rescaled constants, gives
+\begin{equation}
+\frac{DC}{Dt}
+=\frac{\partial}{\partial s}\left(D\frac{\partial C}{\partial s}\right)
+-\frac{C}{K_C+C}\big(k_\gamma C+k_c\big)\delta(s).
+\label{eq:C-delta}
+\end{equation}
+
+\subsection{Tip Boundary Condition}
+Integrate Eq.~\eqref{eq:C-delta} over $0<s<\varepsilon$ and let $\varepsilon\to0$. The left-hand side is bounded, so its integral is $O(\varepsilon)\to0$, and the point source gives
+\begin{equation}
+\int_0^\varepsilon \frac{C}{K_C+C}\big(k_\gamma C+k_c\big)\delta(s)\,ds
+\;\longrightarrow\;
+\frac{C(0,t)}{K_C+C(0,t)}\big(k_\gamma C(0,t)+k_c\big).
+\end{equation}
+The diffusive terms give $D\,\partial_sC(\varepsilon,t)-D\,\partial_sC(0,t)$, and the original model has no flux at the tip, $\partial_sC(0,t)=0$. Hence
+\begin{equation}
+\boxed{
+D\frac{\partial C}{\partial s}(0^+,t)
+=\frac{C(0,t)}{K_C+C(0,t)}\big(k_\gamma C(0,t)+k_c\big).
+}
+\label{eq:tip-bc}
+\end{equation}
+The point source therefore becomes a calcium flux at the tip. Diffusion towards the tip supplies two sinks:
+\begin{enumerate}
+\item removal, at rate $k_cf(C)$;
+\item filling of newly created tissue at the tip concentration, at rate $k_\gamma f(C)\,C=\dot{L}\,C$.
+\end{enumerate}
+
+\subsection{Bulk Equation and Kinematics}
+Outside the tip, $\delta(s)=0$, so there is no growth. Material initially has $\gamma=1$ and keeps it, so
+\begin{equation}
+s(S_0,t)=S_0+\Delta(t),
+\qquad
+\Delta(t)=L(t)-L_0,
+\qquad S_0>0.
+\end{equation}
+All new length is generated at a single material point, the tip. Growth by stretching thus becomes growth by accretion. With $\gamma=1$, Eq.~\eqref{eq:C-delta} reduces in the bulk to pure diffusion along material points,
+\begin{equation}
+\frac{DC}{Dt}=D\frac{\partial^2C}{\partial s^2},
+\qquad 0<s<L(t).
+\end{equation}
+The velocity of material points follows from $\partial_sv=\partial_t\gamma/\gamma=k_\gamma f(C)\,\delta(s)$ with $v(0,t)=0$. This gives
+\begin{equation}
+v(s,t)=V(t)=k_\gamma\frac{C(0,t)}{K_C+C(0,t)},
+\qquad s>0,
+\end{equation}
+so the bulk translates rigidly away from the tip, and
+\begin{equation}
+\frac{dL}{dt}=k_\gamma\frac{C(0,t)}{K_C+C(0,t)}.
+\end{equation}
+In the frame of the tip, which is fixed at $s=0$, $DC/Dt=\partial_tC|_s+\dot{L}\,\partial_sC$. The bulk equation therefore contains an advective term:
+\begin{equation}
+\left.\frac{\partial C}{\partial t}\right|_s+\dot{L}\frac{\partial C}{\partial s}=D\frac{\partial^2C}{\partial s^2}.
+\end{equation}
+
+\subsection{The Limiting Moving-Boundary Problem}
+The $a\to0$ limit of the tip growth model is
+\begin{equation}
+\boxed{
+\begin{aligned}
+&\text{Bulk:} && \frac{\partial C}{\partial t}+\dot{L}\frac{\partial C}{\partial s}=D\frac{\partial^2C}{\partial s^2},
+\qquad 0<s<L(t),\\
+&\text{Tip:} && D\frac{\partial C}{\partial s}(0,t)=\frac{C(0,t)}{K_C+C(0,t)}\big(k_\gamma C(0,t)+k_c\big),\\
+&\text{Base:} && D\frac{\partial C}{\partial s}(L(t),t)=J_R\ \ (\text{Model 1}),\quad 0\ \ (\text{Model 2}),\\
+&\text{Moving tip:} && \frac{dL}{dt}=k_\gamma\frac{C(0,t)}{K_C+C(0,t)},
+\end{aligned}
+}
+\label{eq:limit-system}
+\end{equation}
+with $L(0)=L_0$ and $C(s,0)=C_0(s)$. Equivalently, in the material frame $X=s-\Delta(t)$, the problem is pure diffusion $\partial_tC|_X=D\,\partial_X^2C$ on $-\Delta(t)<X<L_0$. In that frame the base is fixed and the tip moves at speed $\dot{L}$, so Eq.~\eqref{eq:tip-bc} is a Stefan-type condition.
+
+\paragraph{Global calcium balance.}
+Using $\dot{L}$ for the moving base,
+\begin{align}
+\frac{d}{dt}\int_0^{L(t)}C\,ds
+&=\int_0^{L}\left(D\frac{\partial^2C}{\partial s^2}-\dot{L}\frac{\partial C}{\partial s}\right)ds+\dot{L}\,C(L,t)\nonumber\\
+&=D\frac{\partial C}{\partial s}\bigg|_0^L+\dot{L}\,C(0,t)
+=J_R-k_c\frac{C(0,t)}{K_C+C(0,t)}.
+\end{align}
+The dilution term $\dot{L}C(0,t)$ in the tip condition exactly balances the calcium needed to fill the new length. Total calcium therefore changes only through root influx and tip removal, as in the original model.
+
+\subsection{Formulation on a Fixed Computational Domain}
+Mapping $0\leq s\leq L(t)$ onto $\xi\in[0,1]$ via $s=\xi L(t)$ and writing $c(\xi,t)=C(\xi L(t),t)$, the bulk equation becomes
+\begin{equation}
+\frac{\partial c}{\partial t}
++\frac{\dot{L}}{L}(1-\xi)\frac{\partial c}{\partial\xi}
+=\frac{D}{L^2}\frac{\partial^2c}{\partial\xi^2}.
+\end{equation}
+In conservative form, with $q=Lc$, this is
+\begin{equation}
+\boxed{
+\frac{\partial(Lc)}{\partial t}
++\frac{\partial}{\partial\xi}\left[\dot{L}(1-\xi)\,c-\frac{D}{L}\frac{\partial c}{\partial\xi}\right]=0.
+}
+\label{eq:limit-conservative}
+\end{equation}
+The boundary fluxes are
+\begin{equation}
+\left[\dot{L}(1-\xi)\,c-\frac{D}{L}\frac{\partial c}{\partial\xi}\right]_{\xi=0}=-k_c\frac{c(0,t)}{K_C+c(0,t)},
+\qquad
+\left[\cdots\right]_{\xi=1}=-J_R\ \ (\text{or }0).
+\end{equation}
+
+\section{Numerical Methods}
+The governing equations form a coupled system of partial differential equations (PDEs), which are solved numerically using the Method of Lines (MOL). This involves discretising the spatial domain using finite differences, resulting in a system of ordinary differential equations (ODEs) that can subsequently be integrated in time.
+
+\subsection{Numerical Implementation of the Tip Growth Models}
+
+\subsubsection{Model Parameters}
+The model parameters used in the simulations are summarised in Table~\ref{tab:parameters}.
+\begin{table}[htbp]
+\centering
+\caption{Model parameters used in the numerical simulations.}
+\label{tab:parameters}
+\begin{tabular}{lll}
+\hline
+Parameter & Description & Value \\
+\hline
+$L_0$ & Reference length & $100$ \\
+$N$ & Number of spatial grid points & graded, see below \\
+$D$ & Calcium diffusion coefficient & $100$ \\
+$k_c$ & Calcium removal rate & $0.05$ \\
+$J_R$ & Root calcium influx & $0.5$ \\
+$k_\gamma$ & Growth rate constant & $0.02$ \\
+$K_c$ & Calcium half-saturation constant & $1.0$ \\
+$C_{\mathrm{init}}$ & Initial calcium concentration & $1.0$ \\
+$a$ & Active growth region length & $10$ \\
+$T_{\mathrm{final}}$ & Final simulation time & $300$ \\
+\hline
+\end{tabular}
+\end{table}
+The initial deformation gradient is set to $\gamma(S_0,0)=1$, corresponding to an initially undeformed configuration. The initial calcium concentration is assumed to be spatially uniform, with $C(S_0,0)=C_{\mathrm{init}}$. The simulations are performed over the time interval $0\leq t\leq T_{\mathrm{final}}$. The diffusion coefficient is chosen so that the diffusion time over the structure, $L_0^2/D=100$, is shorter than the simulation time. Calcium entering at the root then reaches the tip within the simulation, so the root influx affects growth.
+
+\subsubsection{Spatial Discretisation}
+Material in the growth region is stretched by a factor of approximately $e^{\Delta L/a}$, where $\Delta L=L(T_{\mathrm{final}})-L_0$ is the total growth. The reference length of the growth region therefore shrinks to approximately $a\,e^{-\Delta L/a}$, which a uniform reference grid cannot resolve over long simulations. The reference domain $0\leq S_0\leq L_0$ is therefore discretised with $N$ nodes $0=S_1<S_2<\cdots<S_N=L_0$, graded geometrically from the tip:
+\begin{equation}
+S_{i+1}-S_i=h_i,
+\qquad
+h_1=\frac{a\,e^{-\Delta L/a}}{10},
+\qquad
+h_{i+1}=\min\left(1.05\,h_i,\;0.25\right).
+\end{equation}
+Here $\Delta L$ is estimated beforehand from the moving-boundary model (Section~\ref{sec:limit}). Each node is the centre of a control volume bounded by the faces $S_{i\pm1/2}=(S_i+S_{i\pm1})/2$, of width
+\begin{equation}
+w_i=S_{i+1/2}-S_{i-1/2},
+\qquad
+w_1=S_{3/2}-S_1,
+\qquad
+w_N=S_N-S_{N-1/2}.
+\end{equation}
+
+With $\gamma_i$ taken as constant over control volume $i$, the current distance between adjacent nodes is
+\begin{equation}
+\Delta s_{i+1/2}
+=\gamma_i\,(S_{i+1/2}-S_i)+\gamma_{i+1}\,(S_{i+1}-S_{i+1/2}),
+\end{equation}
+and the diffusive flux $(D/\gamma)\,\partial C/\partial S_0=D\,\partial C/\partial s$ at each interior face is approximated by
+\begin{equation}
+F_{i+1/2}=D\,\frac{C_{i+1}-C_i}{\Delta s_{i+1/2}}.
+\end{equation}
+This is equivalent to a harmonic average of $D/\gamma$ across the face, which remains accurate where $\gamma$ varies sharply. The boundary fluxes are
+\begin{equation}
+F_{1/2}=0,
+\qquad
+F_{N+1/2}=
+\begin{cases}
+J_R, & \text{Model 1},\\
+0, & \text{Model 2}.
+\end{cases}
+\end{equation}
+The diffusion operator is then approximated by the difference of neighbouring fluxes:
+\begin{equation}
+\left[
+\frac{\partial}{\partial S_0}
+\left(
+\frac{D}{\gamma}
+\frac{\partial C}{\partial S_0}
+\right)
+\right]_i
+\approx
+\frac{F_{i+1/2}-F_{i-1/2}}{w_i}.
+\end{equation}
+
+The current positions of the control-volume faces are
+\begin{equation}
+s_{i+1/2}=\sum_{j\leq i}\gamma_j\,w_j,
+\qquad s_{1/2}=0,
+\end{equation}
+so that $L(t)=s_{N+1/2}$. The indicator $\chi_i$ is the fraction of control volume $i$ that lies inside the growth region $[0,a]$ in current coordinates:
+\begin{equation}
+\chi_i=\frac{\max\big(0,\;\min(s_{i+1/2},a)-s_{i-1/2}\big)}{\gamma_i\,w_i}.
+\end{equation}
+This avoids discontinuous switching as material leaves the growth region.
+
+\subsubsection{Method of Lines}
+Following spatial discretisation, the PDE system is converted into a system of ODEs in time using the Method of Lines. The conserved calcium variable is
+\begin{equation}
+q=\gamma C,
+\end{equation}
+from which the calcium concentration is recovered as
+\begin{equation}
+C=\frac{q}{\gamma}.
+\end{equation}
+The numerical state vector is
+\begin{equation}
+\mathbf{y}(t)=
+\begin{bmatrix}
+q_1 & \cdots & q_N &
+\gamma_1 & \cdots & \gamma_N
+\end{bmatrix}^{T},
+\end{equation}
+giving $2N$ coupled ODEs. The discretised equations, the same for both models apart from the root flux, are
+\begin{equation}
+\frac{dq_i}{dt}
+=
+\frac{F_{i+1/2}-F_{i-1/2}}{w_i}
+- \gamma_i k_c \frac{C_i}{K_C+C_i}\chi_i,
+\qquad
+\frac{d\gamma_i}{dt}
+=
+k_\gamma
+\frac{C_i}{K_C+C_i}
+\gamma_i\chi_i.
+\end{equation}
+Since the scheme is in flux form, the discrete total calcium $\sum_iw_iq_i$ changes only through the boundary flux $F_{N+1/2}$ and removal.
+
+\subsubsection{Time Integration}
+The resulting system of ODEs is integrated using MATLAB's implicit variable-step solver \texttt{ode15s}. This solver is suitable for stiff systems, which arise here from the different timescales of calcium diffusion and tissue growth, and from the small control volumes near the tip.
+
+The simulation is performed over the interval $0\leq t\leq T_{\mathrm{final}}=300$. The solver is configured with a relative tolerance of $10^{-6}$, an absolute tolerance of $10^{-8}$, and a maximum time step of $0.5$, specified through MATLAB's \texttt{odeset} function.
+
+The numerical solution is used to reconstruct the calcium concentration, deformation gradient, and current spatial configuration at each computed time point.
+
+
+\subsection{Numerical Implementation of the Moving-Boundary Model}
+The moving-boundary model, in the conservative form \eqref{eq:limit-conservative} with the boundary conditions and growth law of \eqref{eq:limit-system}, is solved on the fixed computational domain $\xi\in[0,1]$. It is discretised with the same conservative finite-volume approach as the tip growth model.
+
+\subsubsection{Model Parameters}
+The parameters are those of Table~\ref{tab:parameters}, with the growth and removal rates converted to rates for the whole growth region, as in Section~\ref{sec:limit}.
+\begin{table}[htbp]
+\centering
+\caption{Parameters of the moving-boundary model.}
+\label{tab:mb-parameters}
+\begin{tabular}{lll}
+\hline
+Parameter & Description & Value \\
+\hline
+$L_0$ & Initial length & $100$ \\
+$N$ & Number of grid points & $201$ \\
+$D$ & Calcium diffusion coefficient & $100$ \\
+$k_\gamma$ & Tip growth velocity scale ($=a\,k_\gamma$ of Table~\ref{tab:parameters}) & $0.2$ \\
+$k_c$ & Tip calcium removal flux ($=a\,k_c$ of Table~\ref{tab:parameters}) & $0.5$ \\
+$J_R$ & Base calcium influx (Model 1) & $0.5$ \\
+$K_C$ & Calcium half-saturation constant & $1.0$ \\
+$C_{\mathrm{init}}$ & Initial calcium concentration & $1.0$ \\
+$T_{\mathrm{final}}$ & Final simulation time & $300$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Spatial Discretisation}
+The computational domain is discretised into $N=201$ equally spaced nodes $\xi_i=(i-1)\Delta\xi$, where $\Delta\xi=1/(N-1)=0.005$. Each node is the centre of a control volume of width
+\begin{equation}
+w_i=\Delta\xi\quad(1<i<N),
+\qquad
+w_1=w_N=\frac{\Delta\xi}{2}.
+\end{equation}
+The unknowns are the conserved calcium content $q_i=Lc_i$ and the length $L$. The flux at each interior face $\xi_{i+1/2}=(\xi_i+\xi_{i+1})/2$ is
+\begin{equation}
+F_{i+1/2}
+=\dot{L}\,(1-\xi_{i+1/2})\,\frac{c_i+c_{i+1}}{2}
+-\frac{D}{L}\,\frac{c_{i+1}-c_i}{\Delta\xi},
+\end{equation}
+and the boundary fluxes are prescribed by the boundary conditions:
+\begin{equation}
+F_{1/2}=-k_c\frac{c_1}{K_C+c_1},
+\qquad
+F_{N+1/2}=-J_R\quad(\text{or }0).
+\end{equation}
+Central differences are used for the advective flux. The cell Péclet number is $\dot{L}L\Delta\xi/D\leq k_\gamma L\Delta\xi/D\approx10^{-3}$, well below the stability limit of $2$.
+
+\subsubsection{Method of Lines}
+The semi-discrete system is
+\begin{equation}
+\boxed{
+\frac{dq_i}{dt}=-\frac{F_{i+1/2}-F_{i-1/2}}{w_i},
+\qquad
+\frac{dL}{dt}=k_\gamma\frac{c_1}{K_C+c_1},
+}
+\end{equation}
+with $c_i=q_i/L$. The state vector is
+\begin{equation}
+\mathbf{y}(t)=
+\begin{bmatrix}
+q_1 & \cdots & q_N & L
+\end{bmatrix}^{T},
+\end{equation}
+giving $N+1=202$ coupled ODEs, with initial conditions $q_i(0)=L_0C_{\mathrm{init}}$ and $L(0)=L_0$. Because the scheme is written in flux form, the discrete total calcium $\sum_iw_iq_i$ satisfies
+\begin{equation}
+\frac{d}{dt}\sum_iw_iq_i=F_{1/2}-F_{N+1/2}=J_R-k_c\frac{c_1}{K_C+c_1}
+\end{equation}
+exactly. This is the discrete counterpart of the continuous calcium balance.
+
+\subsubsection{Time Integration}
+The system is integrated with \texttt{ode15s} on $0\leq t\leq T_{\mathrm{final}}$, with a relative tolerance of $10^{-6}$, an absolute tolerance of $10^{-8}$ and a maximum time step of $0.5$, as for the tip growth model. The physical configuration is reconstructed from $s=\xi L(t)$.
+
+\subsection{Convergence to the Moving-Boundary Model}
+\label{sec:convergence-method}
+To verify Section~\ref{sec:limit} numerically, the tip growth model is solved for $a=10$, $5$, $2.5$ and $1.25$, with the rates scaled as $k_\gamma^{(a)}=k_\gamma/a$ and $k_c^{(a)}=k_c/a$. This keeps the rates for the whole growth region fixed at $k_\gamma=0.2$ and $k_c=0.5$. Each solution is compared with the moving-boundary solution, computed with $N=401$. The graded grid of the tip growth model needs a first spacing of approximately $a\,e^{-\Delta L/a}/10$, which becomes prohibitively small for small $a$ and large $\Delta L$. The convergence study is therefore run to $T_{\mathrm{final}}=100$, with all other parameters as above.
+
+\section{Results}
+All simulations use the parameters of Table~\ref{tab:parameters} and Table~\ref{tab:mb-parameters}, with $D=100$ and $T_{\mathrm{final}}=300$, unless stated otherwise. With this diffusion coefficient, calcium entering at the base reaches the tip within the simulation, so Model 1 (base influx) and Model 2 (no base influx) diverge.
+
+\subsection{Tip Growth Model}
+Figure~\ref{fig:total_length} shows the total length of the tip growth model. Both models start identically. In Model 1, the base influx eventually raises the tip calcium and sustains growth, so that $L(300)=129.95$. In Model 2, the initial calcium reserve is gradually removed at the tip, growth slows, and $L(300)=121.40$.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Model-1/Total_Length.pdf}
+        \caption{Model 1: Root calcium uptake}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Model-2/Total_Length.pdf}
+        \caption{Model 2: Initial calcium reserve}
+    \end{subfigure}
+    \caption{Total length $L(t)$ of the tip growth model ($a=10$).}
+    \label{fig:total_length}
+\end{figure}
+
+Figure~\ref{fig:profiles} shows the calcium concentration and deformation gradient across the reference domain at selected times. Growth is confined to a small reference region at the tip, where $\gamma$ reaches $19.9$ in Model 1 and $8.5$ in Model 2 by $t=300$.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Model-1/Calcium_Deformation_Profiles.pdf}
+        \caption{Model 1: Root calcium uptake}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Model-2/Calcium_Deformation_Profiles.pdf}
+        \caption{Model 2: Initial calcium reserve}
+    \end{subfigure}
+    \caption{Calcium concentration and deformation gradient profiles of the tip growth model at selected times.}
+    \label{fig:profiles}
+\end{figure}
+
+Figure~\ref{fig:active_region} shows the material occupying the active growth region over time. As the material there is stretched, the region shrinks in reference coordinates.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Model-1/Active_Growth_Region.pdf}
+        \caption{Model 1: Root calcium uptake}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Model-2/Active_Growth_Region.pdf}
+        \caption{Model 2: Initial calcium reserve}
+    \end{subfigure}
+    \caption{Active growth region of the tip growth model over time.}
+    \label{fig:active_region}
+\end{figure}
+
+\subsection{Moving-Boundary Model: With and Without Base Influx}
+Figure~\ref{fig:mb-comparison} compares the moving-boundary model (Section~\ref{sec:limit}) with and without calcium influx at the base. Table~\ref{tab:mb-results} summarises the final state.
+\begin{itemize}
+\item \textbf{Early times.} For $t\lesssim10$, the two cases are indistinguishable. The tip calcium is depleted by removal and dilution, and the influx has not yet reached the tip.
+\item \textbf{With base influx.} The tip calcium reaches a minimum of $0.86$ at $t\approx24$. It then recovers as the influx arrives and keeps rising, passing its initial value and reaching $1.09$ at $t=300$. The growth velocity rises to $0.10$, and total calcium increases, since $J_R>k_cf(C_{\mathrm{tip}})$.
+\item \textbf{Without base influx.} Total calcium decreases monotonically. The tip calcium falls to $0.33$ and growth slows to about $0.05$.
+\end{itemize}
+Over the full run, the influx accounts for an additional $8.5$ units of length, about $40\%$ more growth. In both cases, the discrete calcium balance holds to within $6\times10^{-5}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Moving-boundary model at $t=300$.}
+\label{tab:mb-results}
+\begin{tabular}{lcc}
+\hline
+ & With base influx & Without base influx \\
+\hline
+Length $L$ & $129.69$ & $121.18$ \\
+Length increase & $29.69$ & $21.18$ \\
+Tip calcium $C_{\mathrm{tip}}$ & $1.087$ & $0.330$ \\
+Growth velocity $\dot{L}$ & $0.104$ & $0.050$ \\
+Total calcium & $175.8$ & $47.1$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Moving-Boundary-Model/Total_Length.pdf}
+        \caption{Total length}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Moving-Boundary-Model/Calcium_at_Tip.pdf}
+        \caption{Tip calcium}
+    \end{subfigure}
+    \\
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Moving-Boundary-Model/Growth_Velocity.pdf}
+        \caption{Growth velocity}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Moving-Boundary-Model/Total_Calcium.pdf}
+        \caption{Total calcium}
+    \end{subfigure}
+    \\
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Moving-Boundary-Model/Calcium_Profiles.pdf}
+        \caption{Calcium profiles against distance from the tip}
+    \end{subfigure}
+    \caption{Moving-boundary model with (Model 1) and without (Model 2) calcium influx at the base.}
+    \label{fig:mb-comparison}
+\end{figure}
+
+The tip growth model with $a=10$ is already close to the moving-boundary model. At $t=300$ their lengths differ by $0.26$ (Model 1) and $0.22$ (Model 2), and their tip calcium by about $0.01$.
+
+\subsection{Convergence to the $a\to0$ Limit}
+Figure~\ref{fig:convergence} compares the tip growth model (Model 1) for $a=10,5,2.5,1.25$ with the moving-boundary model, using the method of Section~\ref{sec:convergence-method}. The rates for the whole growth region are fixed at $k_\gamma=0.2$ and $k_c=0.5$, and the case $a=10$ corresponds to the parameters of Table~\ref{tab:parameters}. Table~\ref{tab:convergence} lists the maximum error over $0\leq t\leq 100$ for both models.
+
+The length, tip calcium and total calcium all converge at first order in $a$: halving $a$ halves the error, with observed orders between $0.92$ and $0.99$. The errors are almost identical for the two models. The $O(a)$ error arises in the growth region at the tip and depends very little on the condition at the base. These results confirm that the moving-boundary model of Section~\ref{sec:limit} is the $a\to0$ limit of the tip growth model.
+
+\begin{table}[htbp]
+\centering
+\caption{Maximum difference between the tip growth model and the moving-boundary limit over $0\leq t\leq 100$. $M$ denotes total calcium.}
+\label{tab:convergence}
+\begin{tabular}{ccccccc}
+\hline
+ & \multicolumn{3}{c}{Model 1 (base influx)} & \multicolumn{3}{c}{Model 2 (no base influx)} \\
+$a$ & $|L-L_{\lim}|$ & $|C_{\mathrm{tip}}-C_{\mathrm{tip},\lim}|$ & $|M-M_{\lim}|$ & $|L-L_{\lim}|$ & $|C_{\mathrm{tip}}-C_{\mathrm{tip},\lim}|$ & $|M-M_{\lim}|$ \\
+\hline
+$10$   & $0.0998$ & $0.0145$ & $0.249$  & $0.0971$ & $0.0144$ & $0.243$ \\
+$5$    & $0.0506$ & $0.0076$ & $0.126$  & $0.0499$ & $0.0076$ & $0.125$ \\
+$2.5$  & $0.0255$ & $0.0040$ & $0.0637$ & $0.0253$ & $0.0040$ & $0.0632$ \\
+$1.25$ & $0.0128$ & $0.0020$ & $0.0320$ & $0.0127$ & $0.0020$ & $0.0318$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Limit-Convergence-Model-1/Length_Convergence.pdf}
+        \caption{Total length}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Limit-Convergence-Model-1/Tip_Calcium_Convergence.pdf}
+        \caption{Tip calcium}
+    \end{subfigure}
+    \\
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Limit-Convergence-Model-1/Profile_Convergence.pdf}
+        \caption{Calcium profiles at $t=100$}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Limit-Convergence-Model-1/Error_vs_a.pdf}
+        \caption{Maximum error against $a$}
+    \end{subfigure}
+    \caption{Convergence of the tip growth model (Model 1) to the moving-boundary model as $a\to0$.}
+    \label{fig:convergence}
+\end{figure}
+
+\end{document}

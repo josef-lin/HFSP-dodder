@@ -621,6 +621,121 @@ The system is integrated with \texttt{ode15s} on $0\leq t\leq T_{\mathrm{final}}
 \label{sec:convergence-method}
 To verify Section~\ref{sec:limit} numerically, the tip growth model is solved for $a=10$, $5$, $2.5$ and $1.25$, with the rates scaled as $k_\gamma^{(a)}=k_\gamma/a$ and $k_c^{(a)}=k_c/a$. This keeps the rates for the whole growth region fixed at $k_\gamma=0.2$ and $k_c=0.5$. Each solution is compared with the moving-boundary solution, computed with $N=401$. The graded grid of the tip growth model needs a first spacing of approximately $a\,e^{-\Delta L/a}/10$, which becomes prohibitively small for small $a$ and large $\Delta L$. The convergence study is therefore run to $T_{\mathrm{final}}=100$, with all other parameters as above.
 
+\subsection{Finite Element Method on a Moving Mesh}
+\label{sec:fem}
+As an independent check on the method of lines, the tip growth model is also solved with a finite element method in the current configuration.
+The growth region is resolved directly in current coordinates, so no graded reference grid is needed.
+
+\subsubsection{Current-Frame Formulation}
+In the frame of the tip, the calcium balance is Eq.~\eqref{eq:C-curr} on the moving domain $\Omega(t)=(0,L(t))$,
+\begin{equation*}
+\frac{\partial C}{\partial t}+\frac{\partial(vC)}{\partial s}
+=\frac{\partial}{\partial s}\left(D\frac{\partial C}{\partial s}\right)-k_cf(C)\chi(s),
+\qquad f(C)=\frac{C}{K_C+C},
+\end{equation*}
+where $\partial C/\partial t$ is taken at fixed $s$.
+Since $\partial\gamma/\partial t=\gamma\,\partial v/\partial s$, the growth law gives $\partial v/\partial s=k_\gamma f(C)\chi(s)$.
+With the tip fixed, $v(0,t)=0$, so the velocity of material points is
+\begin{equation}
+v(s,t)=k_\gamma\int_0^{\min(s,a)}f\big(C(s',t)\big)\,ds',
+\qquad
+\frac{dL}{dt}=v(a,t).
+\label{eq:fem-velocity}
+\end{equation}
+The velocity rises through the growth region and is equal to $\dot{L}$ behind it, where the tissue translates rigidly.
+The boundary conditions are $D\,\partial C/\partial s=0$ at the tip and $D\,\partial C/\partial s=J_R$ (Model 1) or $0$ (Model 2) at the root $s=L(t)$.
+
+\subsubsection{Weak Formulation}
+The mesh moves with a velocity $w(s,t)$ that matches the ends of the domain, $w(0,t)=0$ and $w(L,t)=\dot{L}$.
+A piecewise-linear basis function is attached to its node, so it is carried with the mesh:
+\begin{equation*}
+\frac{\partial\phi}{\partial t}+w\frac{\partial\phi}{\partial s}=0.
+\end{equation*}
+Writing $F=vC-D\,\partial C/\partial s$ for the calcium flux, the balance is $\partial C/\partial t+\partial F/\partial s=-k_cf(C)\chi$.
+Multiplying by $\phi$ and integrating over $\Omega(t)$, Reynolds' transport theorem gives
+\begin{equation*}
+\int_0^L\phi\frac{\partial C}{\partial t}\,ds
+=\frac{d}{dt}\int_0^LC\phi\,ds+\int_0^LwC\frac{\partial\phi}{\partial s}\,ds-\Big[wC\phi\Big]_0^L,
+\end{equation*}
+and integration by parts gives
+\begin{equation*}
+\int_0^L\phi\frac{\partial F}{\partial s}\,ds=\Big[F\phi\Big]_0^L-\int_0^LF\frac{\partial\phi}{\partial s}\,ds.
+\end{equation*}
+Adding the two, $F$ and $wC$ combine into the flux relative to the mesh, $F-wC=(v-w)C-D\,\partial C/\partial s$.
+At the tip $v=w=0$ and $\partial C/\partial s=0$, so the boundary term vanishes.
+At the root $v=w=\dot{L}$, so the advective part cancels and only the influx remains.
+The weak form is therefore: for all $\phi$ in the space $V_h(t)$ of continuous piecewise-linear functions on the current mesh,
+\begin{equation}
+\boxed{
+\frac{d}{dt}\int_0^LC\phi\,ds
++\int_0^LD\frac{\partial C}{\partial s}\frac{\partial\phi}{\partial s}\,ds
+-\int_0^L(v-w)\,C\frac{\partial\phi}{\partial s}\,ds
++\int_0^Lk_cf(C)\chi\,\phi\,ds
+=J_R\,\phi(L).
+}
+\label{eq:weak}
+\end{equation}
+Both boundary conditions are natural, so no Dirichlet conditions are imposed, and $J_R=0$ for Model 2.
+Taking $\phi=1$ recovers the global calcium balance
+\begin{equation*}
+\frac{d}{dt}\int_0^LC\,ds=J_R-\int_0^Lk_cf(C)\chi\,ds.
+\end{equation*}
+
+\subsubsection{Mesh Motion}
+The mesh is chosen so that the advective term in Eq.~\eqref{eq:weak} is needed only in the growth region.
+\begin{itemize}
+\item \textbf{Growth region.} The interval $[0,a]$ is divided into cells of length $h$ whose nodes do not move, so $w=0$ there. A node sits at $s=a$, so $\chi$ is exactly $1$ on these cells and $0$ elsewhere.
+\item \textbf{Mature region.} Every node with $s>a$ moves with the tissue, $w=\dot{L}$. Since $v=\dot{L}$ there as well, $v-w=0$ and calcium only diffuses relative to the mesh.
+\item \textbf{Transition cell.} The first cell beyond $s=a$ stretches as the tissue moves away from the growth region. When its length exceeds $2h$, a new node is inserted a distance $h$ before its right end.
+\end{itemize}
+Inserting a node into a piecewise-linear function does not change it, so node insertion conserves calcium exactly.
+The mesh velocity $w$ is piecewise linear, equal to $0$ at nodes with $s\leq a$ and $\dot{L}$ at nodes with $s>a$, so $\partial w/\partial s\neq0$ only in the transition cell.
+
+\subsubsection{Time Discretisation: Backward Euler}
+\label{sec:backward-euler}
+Equation~\eqref{eq:weak} is discretised in time with the backward Euler method applied to $\int C\phi\,ds$, with time step $\Delta t$ and $t^n=n\Delta t$.
+The nodes move from $s_i^n$ to $s_i^{n+1}=s_i^n+\Delta t\,w_i^{n+1}$, and the nodal values $C_i^n$ are carried with them.
+Writing $\Omega^{n+1}=(0,L^{n+1})$, given $C^n$, find $C^{n+1}\in V_h(t^{n+1})$ such that, for all $\phi\in V_h(t^{n+1})$,
+\begin{equation}
+\begin{split}
+&\int_{\Omega^{n+1}}\frac{C^{n+1}-\rho\,C^n}{\Delta t}\,\phi\,ds
++\int_{\Omega^{n+1}}D\frac{\partial C^{n+1}}{\partial s}\frac{\partial\phi}{\partial s}\,ds\\
+&\qquad-\int_{\Omega^{n+1}}(v^{n+1}-w^{n+1})\,C^{n+1}\frac{\partial\phi}{\partial s}\,ds
++\int_{\Omega^{n+1}}k_cf(C^{n+1})\chi\,\phi\,ds
+=J_R\,\phi(L^{n+1}).
+\end{split}
+\label{eq:backward-euler}
+\end{equation}
+Here $\rho=|K^n|/|K^{n+1}|$ is the ratio of the old to the new length of each cell $K$, which is $1$ on every cell except the transition cell.
+Each cell is mapped affinely from $t^n$ to $t^{n+1}$, so
+\begin{equation*}
+\int_{\Omega^{n+1}}\rho\,C^n\phi\,ds=\int_{\Omega^n}C^n\phi\,ds
+\end{equation*}
+exactly, and the first term of Eq.~\eqref{eq:backward-euler} is the backward Euler difference of $\int C\phi\,ds$.
+With $\phi=1$, the discrete balance
+\begin{equation*}
+\int_{\Omega^{n+1}}C^{n+1}\,ds-\int_{\Omega^n}C^n\,ds=\Delta t\left(J_R-\int_{\Omega^{n+1}}k_cf(C^{n+1})\chi\,ds\right)
+\end{equation*}
+holds exactly, up to the tolerance of the nonlinear solver.
+Applying backward Euler to $\partial C/\partial t$ instead would require $C^n$ at fixed $s$, so $C^n$ would have to be interpolated onto the moved nodes, which is neither exact nor conservative.
+
+The scheme is fully implicit: the velocity $v^{n+1}$ is computed from $C^{n+1}$ by Eq.~\eqref{eq:fem-velocity}, using the trapezoidal rule on the nodes in $[0,a]$, and the new node positions depend on $\dot{L}^{n+1}=v^{n+1}(a)$.
+Each time step therefore proceeds as follows.
+\begin{enumerate}
+\item Compute $\dot{L}$ from $C^n$ as an initial guess.
+\item Move every node with $s>a$ by $\Delta t\,\dot{L}$, and set $w$ and $\rho$.
+\item Solve Eq.~\eqref{eq:backward-euler} for $C^{n+1}$ with Newton's method.
+\item Recompute $\dot{L}$ from $C^{n+1}$. If it has changed by more than $10^{-10}$, reset the nodes to $s_i^n$ and return to step~2.
+\item If the transition cell is longer than $2h$, insert a node.
+\end{enumerate}
+The function $f$ is evaluated as $f(\max(C,0))$, as in the method of lines.
+
+The method is implemented in DOLFINx~0.10 (FEniCSx).
+The nonlinear problem is solved with PETSc's Newton solver (SNES) and a direct LU factorisation, with absolute and relative residual tolerances of $10^{-10}$.
+The mesh coordinates are updated in place at each step, and the mesh and function spaces are rebuilt after each node insertion.
+The initial mesh is uniform with spacing $h$ on $[0,L_0]$, with a node at $s=a$, and $C=C_{\mathrm{init}}$.
+The method is first order in $\Delta t$, and piecewise-linear elements are second order in $h$.
+
 \section{Results}
 All simulations use the parameters of Table~\ref{tab:parameters} and Table~\ref{tab:mb-parameters}, with $D=100$ and $T_{\mathrm{final}}=300$, unless stated otherwise. With this diffusion coefficient, calcium entering at the base reaches the tip within the simulation, so Model 1 (base influx) and Model 2 (no base influx) diverge.
 
@@ -795,5 +910,95 @@ $1.25$ & $0.0128$ & $0.0020$ & $0.0320$ & $0.0127$ & $0.0020$ & $0.0318$ \\
     \caption{Convergence of the tip growth model (Model 1) to the moving-boundary model as $a\to0$.}
     \label{fig:convergence}
 \end{figure}
+
+\subsection{Finite Element Method versus Method of Lines}
+\label{sec:fem-results}
+The finite element method of Section~\ref{sec:fem} is compared with the method of lines for the tip growth model with $a=10$ and the parameters of Table~\ref{tab:parameters}.
+The two methods use different formulations: the method of lines solves for $\gamma C$ and $\gamma$ on a graded reference grid, while the finite element method solves for $C$ on a moving mesh in current coordinates.
+Agreement between them is therefore a check on both.
+
+As the reference solution, the method of lines is rerun with the grid spacing reduced fourfold ($h_{i+1}=\min(1.0125\,h_i,\,0.0625)$, about $1600$ nodes) and with \texttt{ode15s} tolerances of $10^{-10}$ (relative) and $10^{-12}$ (absolute).
+Compared with the default settings used above, which give $L(300)=129.95$ and $121.40$, this changes $L(300)$ by less than $6\times10^{-5}$, so the reference is accurate to about $10^{-5}$ in length.
+The reference gives $L(300)=129.95044$ for Model 1 and $121.40207$ for Model 2.
+
+Figure~\ref{fig:fem-mol} shows the length, tip calcium and final calcium profile from both methods.
+The curves are indistinguishable for both models over the whole simulation.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/FEM-vs-MOL/Length_Tip_Calcium.pdf}
+        \caption{Total length and tip calcium}
+    \end{subfigure}
+    \\
+    \begin{subfigure}{0.6\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/FEM-vs-MOL/Profiles.pdf}
+        \caption{Calcium profiles at $t=300$}
+    \end{subfigure}
+    \caption{Tip growth model ($a=10$) solved with the method of lines (solid) and the finite element method with $\Delta t=1/32$, $h=1/16$ (dashed).}
+    \label{fig:fem-mol}
+\end{figure}
+
+Table~\ref{tab:fem-dt} shows the effect of the time step, with $h=0.125$ fixed.
+For both models, halving $\Delta t$ halves the maximum difference from the method of lines in length, tip calcium and total calcium, as expected for the first-order backward Euler method.
+Figure~\ref{fig:fem-error} shows that this holds at all times, not only at $t=300$.
+Richardson extrapolation of the two smallest time steps, $2L_{\Delta t/2}-L_{\Delta t}$, gives $L(300)=129.95045$ for Model 1 and $121.40207$ for Model 2.
+These agree with the method of lines to within $10^{-5}$, which is the accuracy of the reference.
+
+\begin{table}[htbp]
+\centering
+\caption{Finite element method with $h=0.125$: length at $t=300$ and maximum difference from the method of lines over $0\leq t\leq300$. $M$ denotes total calcium.}
+\label{tab:fem-dt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ccccccccc}
+\hline
+ & \multicolumn{4}{c}{Model 1 (root influx)} & \multicolumn{4}{c}{Model 2 (no influx)} \\
+$\Delta t$ & $L(300)$ & $|\Delta L|$ & $|\Delta C_{\mathrm{tip}}|$ & $|\Delta M|$ & $L(300)$ & $|\Delta L|$ & $|\Delta C_{\mathrm{tip}}|$ & $|\Delta M|$ \\
+\hline
+$1/4$  & $129.95187$ & $1.4\times10^{-3}$ & $9.2\times10^{-4}$ & $3.6\times10^{-3}$ & $121.39793$ & $4.2\times10^{-3}$ & $9.2\times10^{-4}$ & $1.0\times10^{-2}$ \\
+$1/8$  & $129.95116$ & $7.2\times10^{-4}$ & $4.7\times10^{-4}$ & $1.8\times10^{-3}$ & $121.40000$ & $2.1\times10^{-3}$ & $4.7\times10^{-4}$ & $5.2\times10^{-3}$ \\
+$1/16$ & $129.95080$ & $3.6\times10^{-4}$ & $2.4\times10^{-4}$ & $9.1\times10^{-4}$ & $121.40104$ & $1.0\times10^{-3}$ & $2.4\times10^{-4}$ & $2.6\times10^{-3}$ \\
+$1/32$ & $129.95063$ & $1.8\times10^{-4}$ & $1.2\times10^{-4}$ & $4.6\times10^{-4}$ & $121.40155$ & $5.2\times10^{-4}$ & $1.2\times10^{-4}$ & $1.3\times10^{-3}$ \\
+\hline
+Extrapolated & $129.95045$ & & & & $121.40207$ & & & \\
+MOL & $129.95044$ & & & & $121.40207$ & & & \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{images/FEM-vs-MOL/Length_Error.pdf}
+    \caption{Difference in length between the finite element method ($h=0.125$) and the method of lines, for decreasing time steps.}
+    \label{fig:fem-error}
+\end{figure}
+
+Table~\ref{tab:fem-h} shows the effect of the mesh size, with $\Delta t=1/16$ fixed.
+Refining $h$ from $0.5$ to $0.0625$ changes $L(300)$ by less than $10^{-4}$, and the difference from the method of lines stays at the level set by $\Delta t$.
+The spatial error is therefore negligible compared with the time-stepping error, even on the coarsest mesh.
+In every run, the discrete calcium balance of Section~\ref{sec:backward-euler} holds to within $10^{-10}$, the tolerance of the nonlinear solver.
+
+\begin{table}[htbp]
+\centering
+\caption{Finite element method with $\Delta t=1/16$: number of nodes and length at $t=300$, and maximum difference in length from the method of lines over $0\leq t\leq300$.}
+\label{tab:fem-h}
+\begin{tabular}{ccccccc}
+\hline
+ & \multicolumn{3}{c}{Model 1 (root influx)} & \multicolumn{3}{c}{Model 2 (no influx)} \\
+$h$ & Nodes & $L(300)$ & $|\Delta L|$ & Nodes & $L(300)$ & $|\Delta L|$ \\
+\hline
+$0.5$    & $260$  & $129.95087$ & $4.3\times10^{-4}$ & $243$  & $121.40110$ & $9.8\times10^{-4}$ \\
+$0.25$   & $520$  & $129.95082$ & $3.8\times10^{-4}$ & $486$  & $121.40105$ & $1.0\times10^{-3}$ \\
+$0.125$  & $1040$ & $129.95080$ & $3.6\times10^{-4}$ & $972$  & $121.40104$ & $1.0\times10^{-3}$ \\
+$0.0625$ & $2080$ & $129.95080$ & $3.6\times10^{-4}$ & $1943$ & $121.40103$ & $1.0\times10^{-3}$ \\
+\hline
+\end{tabular}
+\end{table}
+
+The finite element method and the method of lines therefore converge to the same solution.
+This confirms both the moving-mesh weak form~\eqref{eq:weak} and the reference-coordinate formulation~\eqref{eq:q-ref} on which the method of lines is based.
 
 \end{document}

@@ -774,16 +774,25 @@ The boundary term vanishes because $v=w$ at both the tip and the root.
 This recovers Eq.~\eqref{eq:weak} exactly, for any mesh velocity $w$.
 The two derivations therefore define the same weak problem, and the same finite element solution.
 
-The difference appears only after discretisation in time.
-Differencing Eq.~\eqref{eq:weak} as written, with $\frac{d}{dt}\int C\phi\,ds$ replaced by a difference of integrals over the old and new meshes, conserves calcium exactly (Section~\ref{sec:backward-euler}).
-Differencing $\delta C/\delta t$ at each node in Eq.~\eqref{eq:weak-material} instead gives $\int(C^{n+1}-C^n)\phi\,ds/\Delta t$ on the new mesh, and then the term $C\,\partial w/\partial s$ must be kept to recover the same scheme.
-With piecewise-linear elements, $1-\rho=\Delta t\,\partial w/\partial s$ on each cell, so
+The difference appears only after discretisation in time, in how the change of domain is accounted for.
+In Eq.~\eqref{eq:weak} the time derivative acts on the whole integral, domain included, so it is differenced across the old and new meshes,
+\begin{equation*}
+\frac{1}{\Delta t}\left(\int_{\Omega^{n+1}}C^{n+1}\phi\,ds-\int_{\Omega^{n}}C^{n}\phi\,ds\right)
+=\int_{\Omega^{n+1}}\frac{C^{n+1}-\rho\,C^n}{\Delta t}\phi\,ds,
+\end{equation*}
+where on the right $C^n$ denotes the piecewise-linear function with the old nodal values on the new mesh.
+The equality is exact because each cell is mapped affinely, and the factor $\rho=|K^n|/|K^{n+1}|$ carries the change of domain (Section~\ref{sec:backward-euler}).
+This difference conserves calcium exactly.
+In Eq.~\eqref{eq:weak-material} the change of domain appears instead as the separate term $-\int C\phi\,\partial w/\partial s\,ds$, and $\delta C/\delta t$ is differenced at each node, giving $\int(C^{n+1}-C^n)\phi\,ds/\Delta t$ on the new mesh.
+The two agree when that term is kept.
+Each cell's length changes by $|K^{n+1}|-|K^n|=\Delta t\,(w_R-w_L)$, where $w_L$ and $w_R$ are the mesh velocities of its end nodes, so $1-\rho=\Delta t\,\partial w/\partial s$ on each cell, exactly, and
 \begin{equation*}
 \int_{\Omega^{n+1}}\frac{C^{n+1}-\rho\,C^n}{\Delta t}\phi\,ds
-=\int_{\Omega^{n+1}}\frac{C^{n+1}-C^n}{\Delta t}\phi\,ds+\int_{\Omega^{n+1}}C^n\frac{\partial w}{\partial s}\phi\,ds,
+=\int_{\Omega^{n+1}}\frac{C^{n+1}-C^n}{\Delta t}\phi\,ds+\int_{\Omega^{n+1}}C^n\frac{\partial w}{\partial s}\phi\,ds.
 \end{equation*}
-which is the discrete form of the transport identity above.
-Since $\partial w/\partial s\neq0$ only in the transition cell, the two discretisations differ only there.
+This is the discrete form of the transport identity above: the last term is the change of domain.
+Dropping it, i.e.\ differencing only $\delta C/\delta t$, would lose exact conservation.
+Since $\partial w/\partial s\neq0$ only in the transition cell, the error would be confined to that cell.
 
 \subsubsection{Mesh Motion}
 \label{sec:mesh-motion}

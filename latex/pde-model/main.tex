@@ -351,23 +351,76 @@ and initial conditions
 \label{eq:nd-tip-ic}
 \end{equation}
 
-In the current frame $0\leq x\leq\ell(t)$ used for the finite element method of Section~\ref{sec:fem}, the same scalings give
-\begin{equation*}
-\frac{\partial c}{\partial t}+\frac{\partial(vc)}{\partial x}=\frac{\partial^2c}{\partial x^2}-\mathcal{R}\,f(c)\,\chi(x),
-\qquad
-v(x,t)=\Gamma\int_0^{\min(x,\hat{a})}f(c)\,dx',
-\qquad
-\dot{\ell}=v(\hat{a},t),
-\end{equation*}
-where velocities are scaled by $L_0/\tau=D/L_0$.
-The boundary conditions are $\partial_xc=0$ at $x=0$ and $\partial_xc=\mathcal{J}$ (or $0$) at $x=\ell(t)$.
-Because $f\leq1$, the tip speed is at most $\hat{a}\,\Gamma$.
+The same model in the current configuration, which the finite element method uses, is given in Section~\ref{sec:nondim-current}.
 
 Integrating the calcium equation over the reference domain gives the global balance
 \begin{equation*}
 \frac{d}{dt}\int_0^1\gamma c\,dS=\mathcal{J}-\mathcal{R}\int_0^1\gamma f(c)\,\chi\,dS,
 \end{equation*}
 so the initial calcium content is $1$, the root supplies $\mathcal{J}$ per unit time, and removal takes at most $\hat{a}\,\mathcal{R}$ per unit time.
+
+\subsection{Current Configuration}
+\label{sec:nondim-current}
+The finite element method of Section~\ref{sec:fem} works in the current configuration, on the moving domain $\Omega(t)=(0,L(t))$ with the tip fixed at $s=0$.
+In addition to the scalings~\eqref{eq:scalings}, velocities are scaled by $L_0/\tau=D/L_0$:
+\begin{equation*}
+v=\frac{D}{L_0}\,\hat{v},\qquad w=\frac{D}{L_0}\,\hat{w},\qquad \hat{\Omega}(\hat{t})=\big(0,\ell(\hat{t})\big),
+\end{equation*}
+where $v$ is the velocity of the tissue and $w$ that of the mesh.
+Dropping hats on $\hat{s}$, $\hat{t}$, $\hat{v}$ and $\hat{w}$, with $f$ and $\chi$ as above, the calcium balance~\eqref{eq:C-curr} becomes
+\begin{equation}
+\boxed{
+\frac{\partial c}{\partial t}+\frac{\partial(vc)}{\partial s}=\frac{\partial^2c}{\partial s^2}-\mathcal{R}\,f(c)\,\chi(s),
+\qquad 0<s<\ell(t),
+}
+\label{eq:nd-current}
+\end{equation}
+where $\partial c/\partial t$ is taken at fixed $s$.
+The growth law gives $\partial v/\partial s=\Gamma f(c)\chi(s)$, and with $v(0,t)=0$ the velocity~\eqref{eq:fem-velocity} and the growth of the domain become
+\begin{equation}
+v(s,t)=\Gamma\int_0^{\min(s,\hat{a})}f\big(c(s',t)\big)\,ds',
+\qquad
+\frac{d\ell}{dt}=v(\hat{a},t).
+\label{eq:nd-velocity}
+\end{equation}
+Since $f\leq1$, the velocity is at most $\hat{a}\,\Gamma=\mathrm{Pe}$ everywhere.
+The boundary and initial conditions are
+\begin{equation*}
+\frac{\partial c}{\partial s}(0,t)=0,
+\qquad
+\frac{\partial c}{\partial s}\big(\ell(t),t\big)=\mathcal{J}\quad(\text{Model 1}),\qquad 0\quad(\text{Model 2}),
+\qquad
+c(s,0)=1,\qquad \ell(0)=1.
+\end{equation*}
+
+\paragraph{Weak form.}
+The derivation of Section~\ref{sec:fem} carries over unchanged, since every term of the dimensional weak form scales by the same factor $C_{\mathrm{init}}D/L_0$.
+For all $\phi$ in the space $V_h(t)$ of continuous piecewise-linear functions on the current mesh,
+\begin{equation}
+\boxed{
+\frac{d}{dt}\int_0^{\ell}c\,\phi\,ds
++\int_0^{\ell}\frac{\partial c}{\partial s}\frac{\partial\phi}{\partial s}\,ds
+-\int_0^{\ell}(v-w)\,c\,\frac{\partial\phi}{\partial s}\,ds
++\mathcal{R}\int_0^{\ell}f(c)\,\chi\,\phi\,ds
+=\mathcal{J}\,\phi(\ell).
+}
+\label{eq:nd-weak}
+\end{equation}
+The mesh velocity satisfies $w(0,t)=0$ and $w(\ell,t)=\dot{\ell}$, so both boundary conditions remain natural.
+In the material-derivative form~\eqref{eq:weak-material}, the dilution term becomes $c\,\partial v/\partial s=\Gamma f(c)\chi\,c$, and $D$, $k_c$ and $J_R$ are replaced by $1$, $\mathcal{R}$ and $\mathcal{J}$.
+Taking $\phi=1$ gives the global balance
+\begin{equation*}
+\frac{d}{dt}\int_0^{\ell}c\,ds=\mathcal{J}-\mathcal{R}\int_0^{\ell}f(c)\,\chi\,ds,
+\end{equation*}
+in which the initial calcium content is $1$.
+
+\paragraph{Discretisation parameters.}
+Mesh sizes and time steps scale as $\hat{h}=h/L_0$ and $\Delta\hat{t}=\Delta t\,D/L_0^2$.
+For the parameters in Table~\ref{tab:parameters}, both factors are $1/100$, so, for example, the mesh size $h=1/8$ and time step $\Delta t=1/16$ of Section~\ref{sec:fem-results} correspond to $\hat{h}=1.25\times10^{-3}$ and $\Delta\hat{t}=6.25\times10^{-4}$, and the growth region $[0,\hat{a}]$ contains $\hat{a}/\hat{h}=80$ cells.
+The node-insertion threshold of Section~\ref{sec:mesh-motion} becomes $2\hat{h}$.
+The cell P\'eclet number, which measures advection against diffusion on one cell, is at most $\mathrm{Pe}\,\hat{h}/2=1.25\times10^{-4}$, so the Galerkin method needs no upwind stabilisation.
+The explicit rates of the IMEX scheme (Section~\ref{sec:imex}) are $\mathcal{R}/\kappa=5$ for removal and $\Gamma=2$ for growth per unit dimensionless time.
+Their products with the time step, such as $\Delta\hat{t}\,\mathcal{R}/\kappa=\Delta t\,k_c/K_C$, are unchanged by the scaling, so the stability observed up to $\Delta t=4$ corresponds to $\Delta\hat{t}=0.04$.
 
 \subsection{Choice of Time Scale}
 \label{sec:nondim-time}

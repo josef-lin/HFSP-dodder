@@ -585,7 +585,8 @@ $T_{\mathrm{final}}$ & Final simulation time & $300$ \\
 \end{tabular}
 \end{table}
 The initial deformation gradient is set to $\gamma(S_0,0)=1$, corresponding to an initially undeformed configuration. The initial calcium concentration is assumed to be spatially uniform, with $C(S_0,0)=C_{\mathrm{init}}$. The simulations are performed over the time interval $0\leq t\leq T_{\mathrm{final}}$. The diffusion coefficient is chosen so that the diffusion time over the structure, $L_0^2/D=100$, is shorter than the simulation time. Calcium entering at the root then reaches the tip within the simulation, so the root influx affects growth.
-The simulations use these dimensional values; the equivalent dimensionless groups of Section~\ref{sec:nondim} are listed in Table~\ref{tab:groups}.
+The parameters are specified in these units and converted to the dimensionless groups of Table~\ref{tab:groups} before solving, so the simulations solve the dimensionless model of Section~\ref{sec:nondim}.
+Since $L_0=D=100$ and $C_{\mathrm{init}}=1$, dimensional results are recovered as $L=100\,\ell$, $t=100\,\hat{t}$ and $C=c$.
 
 \subsubsection{Spatial Discretisation}
 Material in the growth region is stretched by a factor of approximately $e^{\Delta L/a}$, where $\Delta L=L(T_{\mathrm{final}})-L_0$ is the total growth. The reference length of the growth region therefore shrinks to approximately $a\,e^{-\Delta L/a}$, which a uniform reference grid cannot resolve over long simulations. The reference domain $0\leq S_0\leq L_0$ is therefore discretised with $N$ nodes $0=S_1<S_2<\cdots<S_N=L_0$, graded geometrically from the tip:
@@ -594,7 +595,7 @@ S_{i+1}-S_i=h_i,
 \qquad
 h_1=\frac{a\,e^{-\Delta L/a}}{10},
 \qquad
-h_{i+1}=\min\left(1.05\,h_i,\;0.25\right).
+h_{i+1}=\min\left(1.05\,h_i,\;L_0/400\right).
 \end{equation}
 Here $\Delta L$ is estimated beforehand from the moving-boundary model (Section~\ref{sec:limit}). Each node is the centre of a control volume bounded by the faces $S_{i\pm1/2}=(S_i+S_{i\pm1})/2$, of width
 \begin{equation}

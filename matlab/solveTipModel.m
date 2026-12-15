@@ -17,6 +17,8 @@ function out = solveTipModel(p, a, S0)
 %
 % Input: p (as for solveLimitModel), a (growth region length), S0 (column
 %        vector of reference nodes, S0(1) = 0, S0(end) = L0).
+%        For the dimensionless model, pass p from nondimensionalise.m and
+%        a = a/L0.
 % Output: struct with t, L, Ctip, TotalCalcium, and final-time profiles.
 
 S0 = S0(:);
@@ -31,7 +33,8 @@ kc = p.kc/a;
 
 y0 = [p.Cinit*ones(N,1); ones(N,1)];       % y = [q; gamma], q = gamma*C
 
-options = odeset('RelTol',1e-6,'AbsTol',1e-8,'MaxStep',0.5);
+% Maximum step: 0.005 diffusion times, L0^2/D (0.5 for L0 = D = 100)
+options = odeset('RelTol',1e-6,'AbsTol',1e-8,'MaxStep',0.005*p.L0^2/p.D);
 [t,Y] = ode15s(@(t,y) rhs(y), [0 p.Tfinal], y0, options);
 
 nt = numel(t);

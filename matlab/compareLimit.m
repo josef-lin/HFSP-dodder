@@ -2,7 +2,8 @@
 % Solves the tip growth model for decreasing growth-region length a, with
 % rates scaled as kgamma/a and kc/a (fixed rates for the whole region), and
 % compares with the a -> 0 moving-boundary model (solveLimitModel.m).
-% Runs both Model 1 (base influx) and Model 2 (no base influx).
+% Runs both Model 1 (base influx) and Model 2 (no base influx), in
+% dimensionless form (nondimensionalise.m).
 %
 % The run is shorter than in tipGrowth1d.m / tipBoundaryCode1d.m: the
 % growth region of the tip model is stretched by about exp(DeltaL/a), and
@@ -12,7 +13,7 @@ clear;
 clc;
 close all;
 
-%% 1. PARAMETERS
+%% 1. PARAMETERS (physical)
 
 p.L0     = 100;
 p.N      = 401;       % grid for the limit model (fine reference solution)
@@ -26,6 +27,12 @@ p.Tfinal = 100;
 
 a_list = [10 5 2.5 1.25];
 
+% Solve in dimensionless form: lengths / L0, calcium / Cinit, time / (L0^2/D)
+[p, scales, groups] = nondimensionalise(p);
+a_list = a_list/scales.L0;
+fprintf('Dimensionless groups: Pe = %g, Lambda = %g, J = %g, kappa = %g, T = %g\n', ...
+    groups.Pe, groups.Lambda, groups.J, groups.kappa, groups.T);
+
 for model = 1:2
     p.model = model;
     fprintf('\n===== MODEL %d =====\n', model);
@@ -33,7 +40,7 @@ for model = 1:2
     %% 2. LIMIT MODEL
     lim = solveLimitModel(p);
     DeltaL = lim.L(end) - p.L0;
-    fprintf('Limit model: L(T) = %.6f, Ctip(T) = %.6f\n',lim.L(end),lim.Ctip(end));
+    fprintf('Limit model: ell(T) = %.6f, ctip(T) = %.6f\n',lim.L(end),lim.Ctip(end));
 
     %% 3. TIP GROWTH MODEL FOR DECREASING a
     runs = cell(numel(a_list),1);
@@ -42,7 +49,7 @@ for model = 1:2
         S0 = gradedGrid(p.L0, a, DeltaL);
         tic;
         runs{k} = solveTipModel(p, a, S0);
-        fprintf('a = %6.3f: %4d nodes, L(T) = %.6f, Ctip(T) = %.6f  (%.1f s)\n', ...
+        fprintf('a/L0 = %6.4f: %4d nodes, ell(T) = %.6f, ctip(T) = %.6f  (%.1f s)\n', ...
             a, numel(S0), runs{k}.L(end), runs{k}.Ctip(end), toc);
     end
 
@@ -57,9 +64,9 @@ for model = 1:2
         errM(k) = max(abs(r.TotalCalcium - interp1(lim.t, lim.TotalCalcium, r.t)));
     end
 
-    fprintf('\n     a      max|L - L_lim|   max|Ctip - Ctip_lim|   max|M - M_lim|\n');
+    fprintf('\n  a/L0     max|l - l_lim|   max|ctip - ctip_lim|   max|M - M_lim|\n');
     for k = 1:numel(a_list)
-        fprintf('%7.3f    %12.4e     %12.4e        %12.4e\n', ...
+        fprintf('%7.4f    %12.4e     %12.4e        %12.4e\n', ...
             a_list(k), errL(k), errC(k), errM(k));
     end
     fprintf('Observed orders (L):    %s\n', sprintf('%.2f ',diff(log(errL))./diff(log(a_list))));
@@ -75,7 +82,7 @@ for model = 1:2
         'ContentType','vector');
 
     colors = parula(numel(a_list)+1);
-    labels = [arrayfun(@(a) sprintf('a = %g',a), a_list, 'UniformOutput', false), ...
+    labels = [arrayfun(@(a) sprintf('a/L_0 = %g',a), a_list, 'UniformOutput', false), ...
               {'a \rightarrow 0 limit'}];
 
     figure;
@@ -84,7 +91,7 @@ for model = 1:2
         plot(runs{k}.t, runs{k}.L, 'LineWidth',1.5, 'Color',colors(k,:));
     end
     plot(lim.t, lim.L, 'k--', 'LineWidth',2);
-    xlabel('Time'); ylabel('Total length L(t)');
+    xlabel('Time t/\tau'); ylabel('Length \ell = L/L_0');
     title('Total Length: Tip Growth Model vs a \rightarrow 0 Limit');
     legend(labels, 'Location','northwest');
     grid on; hold off;
@@ -96,7 +103,7 @@ for model = 1:2
         plot(runs{k}.t, runs{k}.Ctip, 'LineWidth',1.5, 'Color',colors(k,:));
     end
     plot(lim.t, lim.Ctip, 'k--', 'LineWidth',2);
-    xlabel('Time'); ylabel('Tip calcium C(0,t)');
+    xlabel('Time t/\tau'); ylabel('Tip calcium c(0,t)');
     title('Tip Calcium: Tip Growth Model vs a \rightarrow 0 Limit');
     legend(labels, 'Location','best');
     grid on; hold off;
@@ -108,8 +115,8 @@ for model = 1:2
         plot(runs{k}.s(:,end), runs{k}.C(:,end), 'LineWidth',1.5, 'Color',colors(k,:));
     end
     plot(lim.xi*lim.L(end), lim.c(:,end), 'k--', 'LineWidth',2);
-    xlabel('Distance from tip s'); ylabel('Calcium concentration C');
-    title(sprintf('Calcium Profiles at t = %g',p.Tfinal));
+    xlabel('Distance from tip s/L_0'); ylabel('Calcium c = C/C_{init}');
+    title(sprintf('Calcium Profiles at t/\\tau = %g',p.Tfinal));
     legend(labels, 'Location','best');
     grid on; hold off;
     saveFig('Profile_Convergence.pdf');
@@ -119,7 +126,7 @@ for model = 1:2
     loglog(a_list, errC, 's-', 'LineWidth',1.5);
     loglog(a_list, errM, '^-', 'LineWidth',1.5);
     loglog(a_list, errL(end)*(a_list/a_list(end)), 'k:', 'LineWidth',1);
-    xlabel('Growth region length a');
+    xlabel('Growth region length a/L_0');
     ylabel('Max error over 0 \leq t \leq T');
     legend({'Length L','Tip calcium','Total calcium','O(a) reference'}, ...
         'Location','northwest');

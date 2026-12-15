@@ -10,7 +10,8 @@
 % gamma(S0,t) : deformation gradient
 % s(S0,t)     : current spatial coordinate
 %
-% Equations:
+% Equations (physical form; they are solved after nondimensionalise.m
+% rescales so that L0 = D = Cinit = 1):
 %   ds/dS0        = gamma
 %   dgamma/dt     = kgamma*C/(Kc+C)*gamma*chi(s)
 %   d(gamma*C)/dt = d/dS0[(D/gamma)*dC/dS0] - kc*gamma*C/(Kc+C)*chi(s)
@@ -32,7 +33,7 @@ model = 1;
 % 1 = Calcium uptake from root
 % 2 = Rootless plant, initial calcium reserve
 
-%% 2. PARAMETERS
+%% 2. PARAMETERS (physical)
 
 a      = 10;          % Active growth region length
 kgamma = 0.02;        % Growth rate constant
@@ -49,7 +50,19 @@ p.kgamma = a*kgamma;  % solveTipModel divides by a again
 p.kc     = a*kc;
 p.Tfinal = 300;       % Final simulation time
 
-%% 3. GRID AND SOLUTION
+%% 3. NON-DIMENSIONALISE
+% Scale lengths by L0, calcium by Cinit and time by tau = L0^2/D, so the
+% initial length and initial calcium are 1. All results below are
+% dimensionless; multiply by scales.L0, scales.Cinit, scales.tau to
+% recover physical units.
+
+[p, scales, groups] = nondimensionalise(p, a);
+a = groups.a;
+
+fprintf('Dimensionless groups: Gamma = %g, R = %g, J = %g, kappa = %g, a = %g, T = %g\n', ...
+    groups.Gamma, groups.R, groups.J*(model==1), groups.kappa, groups.a, groups.T);
+
+%% 4. GRID AND SOLUTION
 
 % Estimate the total growth from the a -> 0 model to size the grid
 est = solveLimitModel(p);
@@ -64,7 +77,7 @@ Gsol = sol.gamma;
 Ssol = sol.s;
 Lsol = sol.L;
 
-%% 4. MODEL NAME AND OUTPUT FOLDER
+%% 5. MODEL NAME AND OUTPUT FOLDER
 
 if model == 1
     modelName = 'Model 1: Root Calcium Uptake';
@@ -81,41 +94,41 @@ saveVec = @(name) exportgraphics(gcf,fullfile(outputFolder,name), ...
 saveImg = @(name) exportgraphics(gcf,fullfile(outputFolder,name), ...
     'ContentType','image','Resolution',300);
 
-%% 5. CALCIUM CONCENTRATION
+%% 6. CALCIUM CONCENTRATION
 
 figure;
 surf(t,S0,Csol,'EdgeColor','none');
-xlabel('Time');
-ylabel('Reference coordinate S_0');
-zlabel('Calcium concentration C');
+xlabel('Time t/\tau');
+ylabel('Reference coordinate S_0/L_0');
+zlabel('Calcium concentration c = C/C_{init}');
 title(['Calcium Transport - ',modelName]);
 colorbar;
 view(45,30);
 saveImg('Calcium_Concentration.pdf');
 
-%% 6. DEFORMATION GRADIENT
+%% 7. DEFORMATION GRADIENT
 
 figure;
 surf(t,S0,Gsol,'EdgeColor','none');
-xlabel('Time');
-ylabel('Reference coordinate S_0');
+xlabel('Time t/\tau');
+ylabel('Reference coordinate S_0/L_0');
 zlabel('\gamma');
 title(['Evolution of Deformation Gradient - ',modelName]);
 colorbar;
 view(45,30);
 saveImg('Deformation_Gradient.pdf');
 
-%% 7. TOTAL SPATIAL LENGTH
+%% 8. TOTAL SPATIAL LENGTH
 
 figure;
 plot(t,Lsol,'LineWidth',2);
-xlabel('Time');
-ylabel('L(t) = s(L_0,t)');
+xlabel('Time t/\tau');
+ylabel('Length \ell = L/L_0');
 title(['Total Spatial Length - ',modelName]);
 grid on;
 saveVec('Total_Length.pdf');
 
-%% 8. ACTIVE GROWTH REGION
+%% 9. ACTIVE GROWTH REGION
 
 figure;
 hold on;
@@ -123,14 +136,14 @@ for j = 1:max(1,round(nt/10)):nt
     active = Ssol(:,j) <= a;
     plot(S0(active),t(j)*ones(sum(active),1),'LineWidth',2);
 end
-xlabel('Reference coordinate S_0');
-ylabel('Time');
+xlabel('Reference coordinate S_0/L_0');
+ylabel('Time t/\tau');
 title(['Active Growth Region - ',modelName]);
 grid on;
 hold off;
 saveVec('Active_Growth_Region.pdf');
 
-%% 9. REFERENCE VS CURRENT CONFIGURATION
+%% 10. REFERENCE VS CURRENT CONFIGURATION
 
 numSnapshots = 6;
 indices = round(linspace(1,nt,numSnapshots));
@@ -144,8 +157,8 @@ for j = 1:numSnapshots
         'DisplayName',sprintf('t = %.2f',t(idx)));
 end
 plot(S0,S0,'k--','LineWidth',1.5,'DisplayName','Initial configuration');
-xlabel('Reference coordinate S_0');
-ylabel('Current coordinate s(S_0,t)');
+xlabel('Reference coordinate S_0/L_0');
+ylabel('Current coordinate s/L_0');
 title(['Reference vs Current Configuration - ',modelName]);
 legend('Location','northwest');
 grid on;
@@ -153,7 +166,7 @@ axis tight;
 hold off;
 saveVec('Reference_vs_Current.pdf');
 
-%% 10. CALCIUM AND DEFORMATION AT SELECTED TIMES
+%% 11. CALCIUM AND DEFORMATION AT SELECTED TIMES
 
 figure;
 subplot(2,1,1);
@@ -163,8 +176,8 @@ for j = 1:numSnapshots
     plot(S0,Csol(:,idx),'LineWidth',2,'Color',colors(j,:), ...
         'DisplayName',sprintf('t = %.2f',t(idx)));
 end
-xlabel('Reference coordinate S_0');
-ylabel('Calcium C');
+xlabel('Reference coordinate S_0/L_0');
+ylabel('Calcium c = C/C_{init}');
 title('Calcium Distribution');
 legend('Location','best');
 grid on;
@@ -176,28 +189,28 @@ for j = 1:numSnapshots
     plot(S0,Gsol(:,idx),'LineWidth',2,'Color',colors(j,:), ...
         'DisplayName',sprintf('t = %.2f',t(idx)));
 end
-xlabel('Reference coordinate S_0');
+xlabel('Reference coordinate S_0/L_0');
 ylabel('Deformation gradient \gamma');
 title('Deformation Distribution');
 legend('Location','best');
 grid on;
 saveVec('Calcium_Deformation_Profiles.pdf');
 
-%% 11. CALCIUM AT THE TIP
+%% 12. CALCIUM AT THE TIP
 
 figure;
 plot(t,Csol(1,:),'b','LineWidth',2);
-xlabel('Time');
-ylabel('Tip calcium concentration');
+xlabel('Time t/\tau');
+ylabel('Tip calcium c(0,t)');
 title(['Calcium at Tip - ',modelName]);
 grid on;
 saveVec('Calcium_at_Tip.pdf');
 
-%% 12. SUMMARY
+%% 13. SUMMARY
 
 fprintf('\nTIP GROWTH %s\n',upper(modelName));
 fprintf('Grid nodes:            %d\n',numel(S0));
-fprintf('Final length:          %.6f\n',Lsol(end));
+fprintf('Final length (ell):    %.6f\n',Lsol(end));
 fprintf('Final tip calcium:     %.6f\n',Csol(1,end));
 fprintf('Final total calcium:   %.6f\n',sol.TotalCalcium(end));
 fprintf('Max deformation:       %.6f\n',max(Gsol(:,end)));

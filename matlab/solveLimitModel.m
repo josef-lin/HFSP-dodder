@@ -19,7 +19,8 @@ function out = solveLimitModel(p)
 % Finite volumes (half cells at both ends) + Method of Lines + ode15s.
 %
 % Input p: struct with fields L0, N, D, Kc, JR, Cinit, kgamma, kc,
-%          Tfinal, model.
+%          Tfinal, model. Either physical values or the dimensionless
+%          values from nondimensionalise.m (then L0 = D = Cinit = 1).
 % Output out: struct with t, xi, c (N x nt), L, Ctip, Ldot, TotalCalcium,
 %             BalanceResidual.
 
@@ -33,7 +34,8 @@ w([1 N]) = dxi/2;
 
 y0 = [p.L0*p.Cinit*ones(N,1); p.L0];    % y = [q; L], q = L*c
 
-options = odeset('RelTol',1e-6,'AbsTol',1e-8,'MaxStep',0.5);
+% Maximum step: 0.005 diffusion times, L0^2/D (0.5 for L0 = D = 100)
+options = odeset('RelTol',1e-6,'AbsTol',1e-8,'MaxStep',0.005*p.L0^2/p.D);
 [t,Y] = ode15s(@(t,y) rhs(y), [0 p.Tfinal], y0, options);
 
 nt = numel(t);

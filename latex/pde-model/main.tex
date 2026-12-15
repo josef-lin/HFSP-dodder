@@ -681,7 +681,121 @@ Taking $\phi=1$ recovers the global calcium balance
 \frac{d}{dt}\int_0^LC\,ds=J_R-\int_0^Lk_cf(C)\chi\,ds.
 \end{equation*}
 
+\subsubsection{Weak Formulation via the Material Derivative}
+\label{sec:weak-material}
+The same weak form can be derived without first writing the time term as $\frac{d}{dt}\int C\phi\,ds$, by following points as they move.
+Two such rates of change are needed.
+The material derivative follows a piece of tissue, which moves with velocity $v$,
+\begin{equation*}
+\frac{DC}{Dt}=\left.\frac{\partial C}{\partial t}\right|_{s}+v\frac{\partial C}{\partial s},
+\end{equation*}
+and the mesh derivative follows a point of the mesh, which moves with velocity $w$,
+\begin{equation*}
+\frac{\delta C}{\delta t}=\left.\frac{\partial C}{\partial t}\right|_{s}+w\frac{\partial C}{\partial s}.
+\end{equation*}
+The two coincide when the mesh moves with the tissue, $w=v$.
+With the node-insertion mesh of Section~\ref{sec:mesh-motion}, however, $w=0\neq v$ in the growth region and $w\neq v$ in the transition cell, so the general case $w\neq v$ is kept throughout.
+
+A piecewise-linear basis function is attached to its node and is carried with the mesh, so
+\begin{equation*}
+\frac{\delta\phi}{\delta t}=0.
+\end{equation*}
+By the product rule,
+\begin{equation*}
+\frac{\delta(\phi C)}{\delta t}
+=C\frac{\delta\phi}{\delta t}+\phi\frac{\delta C}{\delta t}
+=\phi\frac{\partial C}{\partial t}+w\frac{\partial C}{\partial s}\phi,
+\end{equation*}
+so the time derivative at fixed $s$, tested against $\phi$, is
+\begin{equation*}
+\phi\frac{\partial C}{\partial t}=\frac{\delta(\phi C)}{\delta t}-w\frac{\partial C}{\partial s}\phi.
+\end{equation*}
+Multiplying Eq.~\eqref{eq:C-curr} by $\phi$, integrating over $\Omega(t)=(0,L(t))$, and expanding the advective term as
+\begin{equation*}
+\frac{\partial(vC)}{\partial s}=v\frac{\partial C}{\partial s}+C\frac{\partial v}{\partial s}
+\end{equation*}
+gives
+\begin{equation*}
+\int_0^L\frac{\delta(\phi C)}{\delta t}\,ds
++\int_0^L(v-w)\frac{\partial C}{\partial s}\phi\,ds
++\int_0^LC\frac{\partial v}{\partial s}\phi\,ds
+=\int_0^L\frac{\partial}{\partial s}\left(D\frac{\partial C}{\partial s}\right)\phi\,ds
+-\int_0^Lk_cf(C)\chi\,\phi\,ds.
+\end{equation*}
+Only the diffusion term is integrated by parts.
+Its boundary term is $\big[D\,(\partial C/\partial s)\,\phi\big]_0^L=J_R\,\phi(L)$, since $\partial C/\partial s=0$ at the tip and $D\,\partial C/\partial s=J_R$ at the root.
+The weak form in terms of the mesh derivative is therefore: for all $\phi\in V_h(t)$,
+\begin{equation}
+\boxed{
+\begin{aligned}
+&\int_0^L\frac{\delta(\phi C)}{\delta t}\,ds
++\int_0^L(v-w)\frac{\partial C}{\partial s}\phi\,ds
++\int_0^LC\frac{\partial v}{\partial s}\phi\,ds\\
+&\qquad+\int_0^LD\frac{\partial C}{\partial s}\frac{\partial\phi}{\partial s}\,ds
++\int_0^Lk_cf(C)\chi\,\phi\,ds
+=J_R\,\phi(L).
+\end{aligned}
+}
+\label{eq:weak-material}
+\end{equation}
+The term $C\,\partial v/\partial s=k_\gamma f(C)\chi\,C$ is the dilution of calcium by growth, as in Eq.~\eqref{eq:C-noncons}.
+The term $(v-w)\,\partial C/\partial s$ is advection relative to the mesh, written in non-conservative form.
+
+When the mesh moves with the tissue, $w=v$, the mesh derivative is the material derivative, $\delta/\delta t=D/Dt$ and $D\phi/Dt=0$, and the relative advection drops out:
+\begin{equation*}
+\int_0^L\frac{D(\phi C)}{Dt}\,ds
++\int_0^LC\frac{\partial v}{\partial s}\phi\,ds
++\int_0^LD\frac{\partial C}{\partial s}\frac{\partial\phi}{\partial s}\,ds
++\int_0^Lk_cf(C)\chi\,\phi\,ds
+=J_R\,\phi(L).
+\end{equation*}
+This is the form in which the test functions move with the tissue.
+It is not used directly here, because a mesh that moves with the tissue is stretched by a factor of about $e^{\Delta L/a}$ near the tip, which is the resolution problem that the graded reference grid of the method of lines addresses.
+
+\paragraph{Equivalence with Eq.~\eqref{eq:weak}.}
+The ends of $\Omega(t)$ move with the mesh, $w(0)=0$ and $w(L)=\dot{L}$, so the transport theorem along the mesh velocity gives, for any $g(s,t)$,
+\begin{equation*}
+\frac{d}{dt}\int_0^Lg\,ds=\int_0^L\left(\frac{\delta g}{\delta t}+g\frac{\partial w}{\partial s}\right)ds.
+\end{equation*}
+With $g=\phi C$,
+\begin{equation*}
+\int_0^L\frac{\delta(\phi C)}{\delta t}\,ds=\frac{d}{dt}\int_0^LC\phi\,ds-\int_0^LC\frac{\partial w}{\partial s}\phi\,ds.
+\end{equation*}
+Substituting into Eq.~\eqref{eq:weak-material}, the advection, dilution and mesh-stretching terms combine into a single derivative,
+\begin{equation*}
+(v-w)\frac{\partial C}{\partial s}+C\frac{\partial v}{\partial s}-C\frac{\partial w}{\partial s}=\frac{\partial}{\partial s}\big((v-w)C\big),
+\end{equation*}
+and integrating it by parts against $\phi$ gives
+\begin{equation*}
+\int_0^L\frac{\partial}{\partial s}\big((v-w)C\big)\phi\,ds
+=\Big[(v-w)C\phi\Big]_0^L-\int_0^L(v-w)\,C\frac{\partial\phi}{\partial s}\,ds.
+\end{equation*}
+The boundary term vanishes because $v=w$ at both the tip and the root.
+This recovers Eq.~\eqref{eq:weak} exactly, for any mesh velocity $w$.
+The two derivations therefore define the same weak problem, and the same finite element solution.
+
+The difference appears only after discretisation in time, in how the change of domain is accounted for.
+In Eq.~\eqref{eq:weak} the time derivative acts on the whole integral, domain included, so it is differenced across the old and new meshes,
+\begin{equation*}
+\frac{1}{\Delta t}\left(\int_{\Omega^{n+1}}C^{n+1}\phi\,ds-\int_{\Omega^{n}}C^{n}\phi\,ds\right)
+=\int_{\Omega^{n+1}}\frac{C^{n+1}-\rho\,C^n}{\Delta t}\phi\,ds,
+\end{equation*}
+where on the right $C^n$ denotes the piecewise-linear function with the old nodal values on the new mesh.
+The equality is exact because each cell is mapped affinely, and the factor $\rho=|K^n|/|K^{n+1}|$ carries the change of domain (Section~\ref{sec:backward-euler}).
+This difference conserves calcium exactly.
+In Eq.~\eqref{eq:weak-material} the change of domain appears instead as the separate term $-\int C\phi\,\partial w/\partial s\,ds$, and $\delta C/\delta t$ is differenced at each node, giving $\int(C^{n+1}-C^n)\phi\,ds/\Delta t$ on the new mesh.
+The two agree when that term is kept.
+Each cell's length changes by $|K^{n+1}|-|K^n|=\Delta t\,(w_R-w_L)$, where $w_L$ and $w_R$ are the mesh velocities of its end nodes, so $1-\rho=\Delta t\,\partial w/\partial s$ on each cell, exactly, and
+\begin{equation*}
+\int_{\Omega^{n+1}}\frac{C^{n+1}-\rho\,C^n}{\Delta t}\phi\,ds
+=\int_{\Omega^{n+1}}\frac{C^{n+1}-C^n}{\Delta t}\phi\,ds+\int_{\Omega^{n+1}}C^n\frac{\partial w}{\partial s}\phi\,ds.
+\end{equation*}
+This is the discrete form of the transport identity above: the last term is the change of domain.
+Dropping it, i.e.\ differencing only $\delta C/\delta t$, would lose exact conservation.
+Since $\partial w/\partial s\neq0$ only in the transition cell, the error would be confined to that cell.
+
 \subsubsection{Mesh Motion}
+\label{sec:mesh-motion}
 The mesh is chosen so that the advective term in Eq.~\eqref{eq:weak} is needed only in the growth region.
 \begin{itemize}
 \item \textbf{Growth region.} The interval $[0,a]$ is divided into cells of length $h$ whose nodes do not move, so $w=0$ there. A node sits at $s=a$, so $\chi$ is exactly $1$ on these cells and $0$ elsewhere.
@@ -735,6 +849,60 @@ The nonlinear problem is solved with PETSc's Newton solver (SNES) and a direct L
 The mesh coordinates are updated in place at each step, and the mesh and function spaces are rebuilt after each node insertion.
 The initial mesh is uniform with spacing $h$ on $[0,L_0]$, with a node at $s=a$, and $C=C_{\mathrm{init}}$.
 The method is first order in $\Delta t$, and piecewise-linear elements are second order in $h$.
+
+\subsubsection{Time Discretisation: IMEX}
+\label{sec:imex}
+Each backward Euler step requires Newton iterations for the removal term and an outer iteration for $\dot{L}$, because the velocity, and hence the new mesh, depend on $C^{n+1}$.
+Both nonlinearities can be removed by treating them explicitly.
+The mass term is differenced across the old and new meshes as before, diffusion and advection relative to the mesh are implicit on the new mesh, and the root influx and the removal are explicit on the old mesh:
+\begin{equation}
+\begin{split}
+&\frac{1}{\Delta t}\left(\int_{\Omega^{n+1}}C^{n+1}\phi^{n+1}\,ds-\int_{\Omega^{n}}C^{n}\phi^{n}\,ds\right)
++\int_{\Omega^{n+1}}D\frac{\partial C^{n+1}}{\partial s}\frac{\partial\phi^{n+1}}{\partial s}\,ds\\
+&\qquad-\int_{\Omega^{n+1}}(v^n-w^n)\,C^{n+1}\frac{\partial\phi^{n+1}}{\partial s}\,ds
+=J_R\,\phi^n(L^n)-\int_{\Omega^n}k_cf(C^n)\chi\,\phi^n\,ds.
+\end{split}
+\label{eq:imex}
+\end{equation}
+Here $\phi^n$ and $\phi^{n+1}$ are the same basis function on the old and new meshes.
+The velocity $v^n$ is computed from $C^n$ by Eq.~\eqref{eq:fem-velocity}, and the mesh is moved with $\dot{L}^n=v^n(a)$: $s_i^{n+1}=s_i^n+\Delta t\,w_i^n$, with $w_i^n=0$ for $s_i^n\leq a$ and $w_i^n=\dot{L}^n$ otherwise.
+The new mesh is then known before $C^{n+1}$ is computed, and Eq.~\eqref{eq:imex} is linear in $C^{n+1}$.
+
+As in Section~\ref{sec:backward-euler}, the old-mesh integrals are written on the new mesh with $\rho=|K^n|/|K^{n+1}|$.
+For the removal term this is exact as well, because each cell maps affinely and the nodal values of $C^n$ move with the nodes:
+\begin{equation*}
+\int_{\Omega^n}k_cf(C^n)\chi\,\phi^n\,ds=\int_{\Omega^{n+1}}\rho\,k_cf(C^n)\chi\,\phi^{n+1}\,ds.
+\end{equation*}
+Since $\rho=1$ on the cells of the growth region, where $\chi\neq0$, this is simply the removal evaluated with $C^n$.
+The root basis function is $1$ at the root on both meshes, so $\phi^n(L^n)=\phi^{n+1}(L^{n+1})$.
+
+Writing $C^{n+1}=\sum_jc_j^{n+1}\phi_j$, Eq.~\eqref{eq:imex} is the tridiagonal linear system
+\begin{equation*}
+\left(\frac{1}{\Delta t}M^{n+1}+K^{n+1}-A^{n}\right)c^{n+1}=\frac{1}{\Delta t}M^nc^n+J_R\,e_L-r^n,
+\end{equation*}
+where $M$ is the mass matrix, $e_L$ is the unit vector of the root node, and
+\begin{equation*}
+K_{ij}=\int D\,\phi_j'\phi_i'\,ds,\qquad
+A^n_{ij}=\int(v^n-w^n)\,\phi_j\phi_i'\,ds,\qquad
+r^n_i=\int k_cf(C^n)\chi\,\phi_i\,ds.
+\end{equation*}
+Each step is therefore one assembly and one LU solve, with no Newton or outer iteration.
+With $\phi=1$, the discrete balance
+\begin{equation*}
+\int_{\Omega^{n+1}}C^{n+1}\,ds-\int_{\Omega^n}C^n\,ds=\Delta t\left(J_R-\int_{\Omega^n}k_cf(C^n)\chi\,ds\right)
+\end{equation*}
+holds to round-off, so the IMEX scheme conserves calcium exactly, like backward Euler.
+It is first order in $\Delta t$.
+Treating removal explicitly does not guarantee $C^{n+1}\geq0$, but the explicit rates are small ($k_c/K_C=0.05$ and $k_\gamma=0.02$).
+In tests, the scheme remained stable for time steps up to $\Delta t=4$, and the minimum of $C$ stayed above $0.3$.
+Each IMEX step proceeds as follows.
+\begin{enumerate}
+\item Compute $v^n$ and $\dot{L}^n$ from $C^n$.
+\item Move every node with $s>a$ by $\Delta t\,\dot{L}^n$, and set $w^n$ and $\rho$.
+\item Solve the linear system for $C^{n+1}$.
+\item If the transition cell is longer than $2h$, insert a node.
+\end{enumerate}
+The IMEX scheme is implemented in the same DOLFINx code, with the residual replaced by a bilinear and a linear form solved by PETSc's direct LU solver.
 
 \section{Results}
 All simulations use the parameters of Table~\ref{tab:parameters} and Table~\ref{tab:mb-parameters}, with $D=100$ and $T_{\mathrm{final}}=300$, unless stated otherwise. With this diffusion coefficient, calcium entering at the base reaches the tip within the simulation, so Model 1 (base influx) and Model 2 (no base influx) diverge.
@@ -1000,5 +1168,185 @@ $0.0625$ & $2080$ & $129.95080$ & $3.6\times10^{-4}$ & $1943$ & $121.40103$ & $1
 
 The finite element method and the method of lines therefore converge to the same solution.
 This confirms both the moving-mesh weak form~\eqref{eq:weak} and the reference-coordinate formulation~\eqref{eq:q-ref} on which the method of lines is based.
+
+\subsection{IMEX versus Backward Euler and the Method of Lines}
+\label{sec:imex-results}
+The IMEX scheme of Section~\ref{sec:imex} is compared with backward Euler (Section~\ref{sec:backward-euler}) and with the method of lines, for both models with $h=1/8$ and $\Delta t=1/4,\dots,1/128$.
+
+\paragraph{Reference solution.}
+The method of lines is rerun in MATLAB with output every $0.25$ time units, including the full calcium profile, so that the finite element solution can be compared node by node.
+The reference of Section~\ref{sec:fem-results} turns out to be under-resolved at the tip at late times.
+Its first reference cell is about $0.05$ long, and the tissue at the tip keeps stretching, so in Model~1 this cell is about $1.0$ long in current coordinates at $t=300$.
+The method of lines is therefore rerun with the first spacing reduced fourfold (the third argument of \texttt{gradedGrid} increased by $a\ln4$), with the same $h_{\max}=0.0625$, ratio $1.0125$ and tolerances, giving $1665$ and $1618$ nodes.
+This refined solution is used as the reference below.
+It gives $L(300)=129.95044$ for Model~1 and $121.40207$ for Model~2, and differs from the standard reference by at most $4.4\times10^{-6}$ in length but by $3.1\times10^{-5}$ in tip calcium for Model~1.
+
+\begin{table}[htbp]
+\centering
+\caption{Model 1 (root influx): length at $t=300$ and maximum difference from the method of lines over $0\leq t\leq300$ for backward Euler (BE) and IMEX, with $h=1/8$. $M$ denotes total calcium.}
+\label{tab:imex-mol-1}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ccccccccc}
+\hline
+ & \multicolumn{4}{c}{Backward Euler} & \multicolumn{4}{c}{IMEX} \\
+$\Delta t$ & $L(300)$ & $|\Delta L|$ & $|\Delta C_{\mathrm{tip}}|$ & $|\Delta M|$ & $L(300)$ & $|\Delta L|$ & $|\Delta C_{\mathrm{tip}}|$ & $|\Delta M|$ \\
+\hline
+$1/4$ & $129.95187$ & $1.4\times10^{-3}$ & $9.5\times10^{-4}$ & $3.6\times10^{-3}$ & $129.95070$ & $1.6\times10^{-3}$ & $9.0\times10^{-4}$ & $3.9\times10^{-3}$ \\
+$1/8$ & $129.95116$ & $7.2\times10^{-4}$ & $5.0\times10^{-4}$ & $1.8\times10^{-3}$ & $129.95058$ & $7.9\times10^{-4}$ & $4.7\times10^{-4}$ & $2.0\times10^{-3}$ \\
+$1/16$ & $129.95081$ & $3.6\times10^{-4}$ & $2.6\times10^{-4}$ & $9.0\times10^{-4}$ & $129.95051$ & $3.9\times10^{-4}$ & $2.5\times10^{-4}$ & $9.9\times10^{-4}$ \\
+$1/32$ & $129.95063$ & $1.8\times10^{-4}$ & $1.3\times10^{-4}$ & $4.6\times10^{-4}$ & $129.95048$ & $2.0\times10^{-4}$ & $1.3\times10^{-4}$ & $4.9\times10^{-4}$ \\
+$1/64$ & $129.95054$ & $9.6\times10^{-5}$ & $6.6\times10^{-5}$ & $2.4\times10^{-4}$ & $129.95047$ & $9.9\times10^{-5}$ & $6.3\times10^{-5}$ & $2.5\times10^{-4}$ \\
+$1/128$ & $129.95049$ & $5.2\times10^{-5}$ & $3.3\times10^{-5}$ & $1.3\times10^{-4}$ & $129.95046$ & $5.0\times10^{-5}$ & $3.2\times10^{-5}$ & $1.2\times10^{-4}$ \\
+\hline
+Extrapolated & $129.95045$ & & & & $129.95045$ & & & \\
+MOL & $129.95044$ & & & & $129.95044$ & & & \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Model 2 (no influx): length at $t=300$ and maximum difference from the method of lines over $0\leq t\leq300$ for backward Euler (BE) and IMEX, with $h=1/8$. $M$ denotes total calcium.}
+\label{tab:imex-mol-2}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ccccccccc}
+\hline
+ & \multicolumn{4}{c}{Backward Euler} & \multicolumn{4}{c}{IMEX} \\
+$\Delta t$ & $L(300)$ & $|\Delta L|$ & $|\Delta C_{\mathrm{tip}}|$ & $|\Delta M|$ & $L(300)$ & $|\Delta L|$ & $|\Delta C_{\mathrm{tip}}|$ & $|\Delta M|$ \\
+\hline
+$1/4$ & $121.39793$ & $4.1\times10^{-3}$ & $9.5\times10^{-4}$ & $1.0\times10^{-2}$ & $121.40598$ & $3.9\times10^{-3}$ & $9.0\times10^{-4}$ & $9.8\times10^{-3}$ \\
+$1/8$ & $121.40000$ & $2.1\times10^{-3}$ & $5.0\times10^{-4}$ & $5.2\times10^{-3}$ & $121.40403$ & $2.0\times10^{-3}$ & $4.7\times10^{-4}$ & $4.9\times10^{-3}$ \\
+$1/16$ & $121.40104$ & $1.0\times10^{-3}$ & $2.6\times10^{-4}$ & $2.6\times10^{-3}$ & $121.40305$ & $9.8\times10^{-4}$ & $2.5\times10^{-4}$ & $2.5\times10^{-3}$ \\
+$1/32$ & $121.40156$ & $5.1\times10^{-4}$ & $1.3\times10^{-4}$ & $1.3\times10^{-3}$ & $121.40256$ & $4.9\times10^{-4}$ & $1.3\times10^{-4}$ & $1.2\times10^{-3}$ \\
+$1/64$ & $121.40181$ & $2.5\times10^{-4}$ & $6.6\times10^{-5}$ & $6.3\times10^{-4}$ & $121.40232$ & $2.5\times10^{-4}$ & $6.3\times10^{-5}$ & $6.2\times10^{-4}$ \\
+$1/128$ & $121.40194$ & $1.2\times10^{-4}$ & $3.3\times10^{-5}$ & $3.1\times10^{-4}$ & $121.40220$ & $1.3\times10^{-4}$ & $3.2\times10^{-5}$ & $3.2\times10^{-4}$ \\
+\hline
+Extrapolated & $121.40207$ & & & & $121.40207$ & & & \\
+MOL & $121.40207$ & & & & $121.40207$ & & & \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+Tables~\ref{tab:imex-mol-1} and~\ref{tab:imex-mol-2} show the differences from the method of lines.
+\begin{itemize}
+\item Both schemes converge to the method of lines at first order in $\Delta t$: halving $\Delta t$ halves the maximum difference in length, tip calcium and total calcium.
+\item Their Richardson extrapolations, $2L_{\Delta t/2}-L_{\Delta t}$ with the two smallest time steps, agree with each other to all printed digits and with the method of lines to within $10^{-5}$.
+\item Measured as the maximum over $0\leq t\leq300$, the two schemes are equally accurate: their errors agree to within about $10\%$ for every quantity and time step.
+\item The IMEX scheme is two to three times faster, since each step is a single linear solve (in our runs, $25$\,s against $67$\,s at $\Delta t=1/128$).
+\item The discrete calcium balance holds to within $10^{-10}$ in every run of both schemes.
+\end{itemize}
+The length at $t=300$ alone is misleading.
+For Model~1, IMEX appears five times more accurate than backward Euler at $t=300$, but Fig.~\ref{fig:imex-mol} shows that this is a matter of timing: the IMEX error in length peaks near $t=40$ and then decays, while the backward Euler error grows steadily until $t=300$.
+For Model~2 the two errors are of similar size and opposite sign.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/FEM-IMEX/Diff_vs_MOL_model1.pdf}
+        \caption{Model 1 (root influx)}
+    \end{subfigure}
+    \\
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/FEM-IMEX/Diff_vs_MOL_model2.pdf}
+        \caption{Model 2 (no influx)}
+    \end{subfigure}
+    \caption{Finite element solution ($h=1/8$) minus the method of lines for length, tip calcium and total calcium. Solid lines: IMEX; dashed lines: backward Euler.}
+    \label{fig:imex-mol}
+\end{figure}
+
+\subsubsection{Nodal Error}
+\label{sec:nodal-error}
+The comparisons above use three scalar quantities.
+To compare the whole calcium profile, define the nodal error at each finite element node $s_i$ and output time,
+\begin{equation*}
+e_i(t)=C_h(s_i,t)-C_{\mathrm{MOL}}(s_i,t),
+\end{equation*}
+where $C_{\mathrm{MOL}}(s_i,t)$ is obtained by cubic (four-point Lagrange) interpolation of the reference profile at the same output time.
+Linear and cubic interpolation give the same maximum nodal error to three digits, so the interpolation does not affect the results.
+
+\begin{table}[htbp]
+\centering
+\caption{Maximum nodal error $\max_i|e_i(t)|$ with $h=1/8$, over $0<t\leq300$ (all) and over $50\leq t\leq300$ (late). The last row is the same measure for the standard method-of-lines reference of Section~\ref{sec:fem-results} against the refined reference, i.e.\ the error of the standard reference itself.}
+\label{tab:nodal}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ccccccccc}
+\hline
+ & \multicolumn{4}{c}{Model 1 (root influx)} & \multicolumn{4}{c}{Model 2 (no influx)} \\
+ & \multicolumn{2}{c}{BE} & \multicolumn{2}{c}{IMEX} & \multicolumn{2}{c}{BE} & \multicolumn{2}{c}{IMEX} \\
+$\Delta t$ & all & late & all & late & all & late & all & late \\
+\hline
+$1/4$ & $3.2\times10^{-3}$ & $9.5\times10^{-5}$ & $3.2\times10^{-3}$ & $1.4\times10^{-4}$ & $9.5\times10^{-4}$ & $1.1\times10^{-4}$ & $9.0\times10^{-4}$ & $1.2\times10^{-4}$ \\
+$1/8$ & $1.7\times10^{-3}$ & $4.7\times10^{-5}$ & $1.7\times10^{-3}$ & $7.1\times10^{-5}$ & $5.0\times10^{-4}$ & $5.3\times10^{-5}$ & $4.7\times10^{-4}$ & $6.2\times10^{-5}$ \\
+$1/16$ & $8.7\times10^{-4}$ & $2.4\times10^{-5}$ & $8.7\times10^{-4}$ & $3.5\times10^{-5}$ & $2.6\times10^{-4}$ & $2.7\times10^{-5}$ & $2.5\times10^{-4}$ & $3.1\times10^{-5}$ \\
+$1/32$ & $4.4\times10^{-4}$ & $1.2\times10^{-5}$ & $4.4\times10^{-4}$ & $1.8\times10^{-5}$ & $1.3\times10^{-4}$ & $1.3\times10^{-5}$ & $1.3\times10^{-4}$ & $1.6\times10^{-5}$ \\
+$1/64$ & $2.2\times10^{-4}$ & $5.9\times10^{-6}$ & $2.2\times10^{-4}$ & $8.9\times10^{-6}$ & $6.6\times10^{-5}$ & $6.4\times10^{-6}$ & $6.3\times10^{-5}$ & $8.6\times10^{-6}$ \\
+$1/128$ & $1.1\times10^{-4}$ & $4.5\times10^{-6}$ & $1.1\times10^{-4}$ & $4.5\times10^{-6}$ & $3.3\times10^{-5}$ & $3.7\times10^{-6}$ & $3.2\times10^{-5}$ & $5.0\times10^{-6}$ \\
+\hline
+Standard MOL & $3.5\times10^{-5}$ & $3.5\times10^{-5}$ & & & $3.0\times10^{-6}$ & $3.0\times10^{-6}$ & & \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+Table~\ref{tab:nodal} gives the maximum nodal error, and Figs.~\ref{fig:nodal-profile} and~\ref{fig:nodal-time} show where and when it occurs.
+\begin{itemize}
+\item The largest nodal errors occur in the first time unit, at $t\leq0.75$.
+The initial profile $C=C_{\mathrm{init}}$ is not in balance with the boundary flux and removal, so $C$ has a fast initial transient, and a first-order method has its largest error there.
+These errors still halve with $\Delta t$, with observed order rising from $0.92$ to $1.00$.
+\item After the transient ($50\leq t\leq300$), the nodal error is $10$ to $40$ times smaller and is again first order in $\Delta t$ down to $\Delta t=1/64$.
+At $\Delta t=1/128$ it is about $4\times10^{-6}$, which approaches the accuracy of the refined reference, and the observed order falls.
+\item The error is smooth in $s$ (Fig.~\ref{fig:nodal-profile}), apart from a small notch, below $10^{-6}$, at $s=a$.
+There $\chi$ jumps, so the reference profile has a kink in its second derivative, and late in the run it is interpolated across a reference spacing of about $0.35$.
+The same effect causes the small spikes for $\Delta t=1/64$ after $t=270$ in Fig.~\ref{fig:nodal-time}.
+The error shows no jump when a node is inserted (right panels of Fig.~\ref{fig:nodal-time}).
+On the step after each insertion, the ratio of the errors at $\Delta t$ and $\Delta t/2$ has median $2.00$, the same as on every other step, and the error changes no more over that step than over any other.
+\item The last row of Table~\ref{tab:nodal} is the same measure applied to the standard method-of-lines reference.
+Its late-time error of $3.5\times10^{-5}$ for Model~1 is larger than the finite element error for $\Delta t\leq1/32$, so with that reference the late-time nodal error stops converging at about this level.
+This is why the refined reference is needed.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{images/FEM-IMEX/Nodal_Error_Profile_model1.pdf}
+    \caption{Nodal error $e_i$ against $s$ for Model~1 at $t=50$ and $t=300$, $h=1/8$. Solid lines: IMEX; dashed lines: backward Euler. The dotted line marks $s=a$.}
+    \label{fig:nodal-profile}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/FEM-IMEX/Nodal_Error_Time_model1.pdf}
+        \caption{Model 1 (root influx)}
+    \end{subfigure}
+    \\
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/FEM-IMEX/Nodal_Error_Time_model2.pdf}
+        \caption{Model 2 (no influx)}
+    \end{subfigure}
+    \caption{Maximum nodal error over time for the IMEX scheme with $h=1/8$. The right panels zoom in on $100\leq t\leq120$; dotted lines mark node insertions. The dashed black line is the error of the standard method-of-lines reference.}
+    \label{fig:nodal-time}
+\end{figure}
+
+With $\Delta t=1/64$ fixed, refining $h$ from $1$ to $1/16$ leaves the maximum nodal error against the method of lines unchanged to two digits ($2.2\times10^{-4}$ to $2.4\times10^{-4}$ for Model~1), because the time-stepping error dominates.
+Comparing each mesh with the finest one at the same $\Delta t$ removes the time error and isolates the spatial error.
+The maximum difference in length then falls from $2.9\times10^{-4}$ to $7.1\times10^{-5}$, $1.7\times10^{-5}$ and $3.4\times10^{-6}$ for Model~1 as $h$ is halved from $1$ to $1/8$, which is second order, as expected for piecewise-linear elements.
+
+\subsubsection{Measuring the Error}
+\label{sec:error-measure}
+Comparing with the method of lines measures the difference between two discretisations, so the error of the reference sets a floor.
+For this problem that floor is set by the resolution of the reference at the tip, as shown above, and it can hide the finite element error at small $\Delta t$.
+Three measures avoid this.
+\begin{enumerate}
+\item \textbf{Self-convergence.} Refine $\Delta t$ at fixed $h$, and $h$ at fixed $\Delta t$, and compare with the finest run or a Richardson extrapolation of the same method. This separates time and space errors and needs no second code. It shows convergence, not that the limit is correct.
+\item \textbf{Method of manufactured solutions.} Choose a smooth, positive $C^\ast(s,t)$ with $\partial C^\ast/\partial s=0$ at $s=0$. Compute $v^\ast$ from Eq.~\eqref{eq:fem-velocity}, set $L^\ast(t)=L_0+\int_0^tv^\ast(a,\tau)\,d\tau$, add the residual $g=\partial_tC^\ast+\partial_s(v^\ast C^\ast)-\partial_s(D\,\partial_sC^\ast)+k_cf(C^\ast)\chi$ as a source term, and use $J_R(t)=D\,\partial_sC^\ast(L^\ast,t)$ at the root. The exact nodal error is then known, including through node insertions, and the orders in $\Delta t$ and $h$ can be measured independently of the method of lines.
+\item \textbf{Conservation.} The discrete calcium balance holds to round-off for both schemes and is a cheap check on every run, though it cannot detect errors that conserve calcium.
+\end{enumerate}
+The recommended combination is the method of manufactured solutions to verify the code and its orders of convergence, and the comparison with a well-resolved method of lines to check that both formulations describe the same model.
 
 \end{document}

@@ -262,6 +262,120 @@ Its physical length remains constant, while the material points occupying it cha
 
 Together, these models describe the coupling between calcium transport, local deformation, and tip growth, allowing comparison between growth sustained by continuous calcium uptake and growth supported by an initial calcium reserve.
 
+\section{Non-Dimensionalisation}
+\label{sec:nondim}
+We scale the model so that the initial calcium concentration and the initial length are both equal to one.
+Let $C_{\mathrm{init}}$ be the (uniform) initial calcium concentration and $L_0$ the initial length.
+If the initial profile $C_0(S_0)$ is not uniform, $C_{\mathrm{init}}$ is taken to be its mean, $C_{\mathrm{init}}=L_0^{-1}\int_0^{L_0}C_0\,dS_0$, so that the initial total calcium is $1$.
+For a rootless plant (Model~2), the dimensionless total calcium then measures the fraction of the initial reserve that remains.
+
+\subsection{Scalings}
+We introduce the dimensionless variables
+\begin{equation}
+\hat{S}=\frac{S_0}{L_0},\qquad
+\hat{s}=\frac{s}{L_0},\qquad
+\ell=\frac{L}{L_0},\qquad
+c=\frac{C}{C_{\mathrm{init}}},\qquad
+\hat{t}=\frac{t}{\tau},\qquad
+\tau=\frac{L_0^2}{D}.
+\label{eq:scalings}
+\end{equation}
+The deformation gradient $\gamma=\partial s/\partial S_0=\partial\hat{s}/\partial\hat{S}$ is already dimensionless and is not rescaled.
+With these scalings, $c(\hat{S},0)=1$ and $\ell(0)=1$.
+
+The time scale is the diffusion time over the initial length.
+It is chosen for three reasons.
+First, it is the same for Models~1 and~2 and for the moving-boundary model, so all three share one dimensionless time.
+Second, it removes $D$ from the equations, so the remaining groups measure growth, removal and influx against diffusion.
+Third, the simulations are already designed by comparing $T_{\mathrm{final}}$ with $L_0^2/D$, and in these units that comparison is simply $\hat{T}_{\mathrm{final}}=3$.
+The alternative, the growth time $1/k_\gamma$, is discussed in Section~\ref{sec:nondim-time}.
+
+\subsection{Dimensionless Groups}
+Substituting Eq.~\eqref{eq:scalings} into the model gives six dimensionless groups:
+\begin{equation}
+\Gamma=\frac{k_\gamma L_0^2}{D},\qquad
+\mathcal{R}=\frac{k_c L_0^2}{D\,C_{\mathrm{init}}},\qquad
+\mathcal{J}=\frac{J_R L_0}{D\,C_{\mathrm{init}}},\qquad
+\kappa=\frac{K_C}{C_{\mathrm{init}}},\qquad
+\hat{a}=\frac{a}{L_0},\qquad
+\hat{T}=\frac{T_{\mathrm{final}}D}{L_0^2}.
+\label{eq:groups}
+\end{equation}
+Here $\Gamma$ is the growth rate relative to diffusion (a Damk\"ohler number for growth), $\mathcal{R}$ is the removal rate relative to diffusion, $\mathcal{J}$ is the root influx relative to the diffusive flux $D\,C_{\mathrm{init}}/L_0$, $\kappa$ is the half-saturation constant relative to the initial concentration, and $\hat{a}$ is the relative size of the growth region.
+Their values for the parameters in Table~\ref{tab:parameters} are given in Table~\ref{tab:groups}.
+
+\begin{table}[htbp]
+\centering
+\caption{Dimensionless groups for the parameters in Table~\ref{tab:parameters} ($L_0=100$, $D=100$, $C_{\mathrm{init}}=1$, so $\tau=100$).}
+\label{tab:groups}
+\begin{tabular}{llll}
+\hline
+Group & Definition & Meaning & Value \\
+\hline
+$\Gamma$ & $k_\gamma L_0^2/D$ & growth rate / diffusion rate & $2$ \\
+$\mathcal{R}$ & $k_c L_0^2/(D\,C_{\mathrm{init}})$ & removal rate / diffusion rate & $5$ \\
+$\mathcal{J}$ & $J_R L_0/(D\,C_{\mathrm{init}})$ & root influx / diffusive flux & $0.5$ (Model 1), $0$ (Model 2) \\
+$\kappa$ & $K_C/C_{\mathrm{init}}$ & half-saturation / initial concentration & $1$ \\
+$\hat{a}$ & $a/L_0$ & growth region / initial length & $0.1$ \\
+$\hat{T}$ & $T_{\mathrm{final}}D/L_0^2$ & simulation time / diffusion time & $3$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Tip Growth Model}
+Dropping hats on $\hat{S}$, $\hat{s}$ and $\hat{t}$, and writing
+\begin{equation*}
+f(c)=\frac{c}{\kappa+c},\qquad \chi(s)=\begin{cases}1,&0\leq s\leq\hat{a},\\0,&s>\hat{a},\end{cases}
+\end{equation*}
+the tip growth model becomes, on the fixed reference domain $0\leq S\leq1$,
+\begin{equation}
+\boxed{
+\begin{aligned}
+\frac{\partial\gamma}{\partial t}&=\Gamma\,f(c)\,\gamma\,\chi\big(s(S,t)\big),\\
+\frac{\partial(\gamma c)}{\partial t}&=\frac{\partial}{\partial S}\left(\frac{1}{\gamma}\frac{\partial c}{\partial S}\right)-\mathcal{R}\,\gamma\,f(c)\,\chi\big(s(S,t)\big),\\
+s(S,t)&=\int_0^S\gamma(S',t)\,dS',\qquad \ell(t)=s(1,t),
+\end{aligned}
+}
+\label{eq:nd-tip}
+\end{equation}
+with boundary conditions
+\begin{equation}
+\frac{1}{\gamma}\frac{\partial c}{\partial S}\bigg|_{S=0}=0,
+\qquad
+\frac{1}{\gamma}\frac{\partial c}{\partial S}\bigg|_{S=1}=\mathcal{J}\quad(\text{Model 1}),\qquad 0\quad(\text{Model 2}),
+\label{eq:nd-tip-bc}
+\end{equation}
+and initial conditions
+\begin{equation}
+\gamma(S,0)=1,\qquad s(S,0)=S,\qquad c(S,0)=1,\qquad \ell(0)=1.
+\label{eq:nd-tip-ic}
+\end{equation}
+
+In the current frame $0\leq x\leq\ell(t)$ used for the finite element method of Section~\ref{sec:fem}, the same scalings give
+\begin{equation*}
+\frac{\partial c}{\partial t}+\frac{\partial(vc)}{\partial x}=\frac{\partial^2c}{\partial x^2}-\mathcal{R}\,f(c)\,\chi(x),
+\qquad
+v(x,t)=\Gamma\int_0^{\min(x,\hat{a})}f(c)\,dx',
+\qquad
+\dot{\ell}=v(\hat{a},t),
+\end{equation*}
+where velocities are scaled by $L_0/\tau=D/L_0$.
+The boundary conditions are $\partial_xc=0$ at $x=0$ and $\partial_xc=\mathcal{J}$ (or $0$) at $x=\ell(t)$.
+Because $f\leq1$, the tip speed is at most $\hat{a}\,\Gamma$.
+
+Integrating the calcium equation over the reference domain gives the global balance
+\begin{equation*}
+\frac{d}{dt}\int_0^1\gamma c\,dS=\mathcal{J}-\mathcal{R}\int_0^1\gamma f(c)\,\chi\,dS,
+\end{equation*}
+so the initial calcium content is $1$, the root supplies $\mathcal{J}$ per unit time, and removal takes at most $\hat{a}\,\mathcal{R}$ per unit time.
+
+\subsection{Choice of Time Scale}
+\label{sec:nondim-time}
+The growth time $\tau_\gamma=1/k_\gamma$ ($=50$ here) is the natural alternative.
+With $\hat{t}=k_\gamma t$, the growth coefficient becomes $1$, diffusion carries the coefficient $\Gamma^{-1}=D/(k_\gamma L_0^2)=0.5$, removal becomes $\Lambda=2.5$, the influx becomes $\mathcal{J}/\Gamma=0.25$, and $\hat{T}=6$.
+This scaling is preferable if growth is held fixed while $D$ is varied, for example to study the fast-diffusion limit $\Gamma\to0$.
+For the present simulations, where diffusion is fast and the comparison with the diffusion time is already part of the model design, the diffusive scaling~\eqref{eq:scalings} is the more natural choice.
+
 \section{The Limit $a\to 0$: Moving-Boundary Growth Model}
 \label{sec:limit}
 In the tip growth model, growth and calcium removal are confined to the region $0\leq s\leq a$. In this section we consider the limit $a\to 0$, in which the growth region shrinks onto the tip. We show that the tip growth model then reduces to a moving-boundary problem. The growth and removal terms become a point source at $s=0$, which turns into a boundary condition at the tip. The resulting moving-boundary problem is the moving-boundary growth model used in the remainder of this work.
@@ -414,6 +528,34 @@ The boundary fluxes are
 \left[\cdots\right]_{\xi=1}=-J_R\ \ (\text{or }0).
 \end{equation}
 
+\subsection{Dimensionless Form}
+\label{sec:limit-nondim}
+In the limit model, $k_\gamma$ and $k_c$ are replaced by $a\,k_\gamma$ (a velocity) and $a\,k_c$ (a flux).
+With the scalings of Section~\ref{sec:nondim}, these become $\hat{a}\,\Gamma$ and $\hat{a}\,\mathcal{R}$.
+We write
+\begin{equation}
+\mathrm{Pe}=\hat{a}\,\Gamma=\frac{a\,k_\gamma L_0}{D},\qquad
+\Lambda=\frac{\mathcal{R}}{\Gamma}=\frac{k_c}{k_\gamma C_{\mathrm{init}}},
+\label{eq:nd-limit-groups}
+\end{equation}
+where $\mathrm{Pe}$ is the P\'eclet number based on the maximum tip speed $a\,k_\gamma$, and $\Lambda$ compares removal with dilution at the tip.
+For the parameters in Table~\ref{tab:parameters}, $\mathrm{Pe}=0.2$ and $\Lambda=2.5$.
+Equation~\eqref{eq:limit-system} becomes
+\begin{equation}
+\boxed{
+\begin{aligned}
+&\text{Bulk:} && \frac{\partial c}{\partial t}+\dot{\ell}\frac{\partial c}{\partial s}=\frac{\partial^2c}{\partial s^2},
+\qquad 0<s<\ell(t),\\
+&\text{Tip:} && \frac{\partial c}{\partial s}(0,t)=\mathrm{Pe}\,f\big(c(0,t)\big)\big(c(0,t)+\Lambda\big),\\
+&\text{Base:} && \frac{\partial c}{\partial s}(\ell(t),t)=\mathcal{J}\ \ (\text{Model 1}),\quad 0\ \ (\text{Model 2}),\\
+&\text{Moving tip:} && \frac{d\ell}{dt}=\mathrm{Pe}\,f\big(c(0,t)\big),
+\end{aligned}
+}
+\label{eq:nd-limit}
+\end{equation}
+with $\ell(0)=1$ and $c(s,0)=1$.
+Since $\mathrm{Pe}=0.2$, diffusion over the plant is about five times faster than the fastest possible tip advance, so the calcium profile behind the tip stays close to quasi-steady.
+
 \section{Numerical Methods}
 The governing equations form a coupled system of partial differential equations (PDEs), which are solved numerically using the Method of Lines (MOL). This involves discretising the spatial domain using finite differences, resulting in a system of ordinary differential equations (ODEs) that can subsequently be integrated in time.
 
@@ -443,6 +585,7 @@ $T_{\mathrm{final}}$ & Final simulation time & $300$ \\
 \end{tabular}
 \end{table}
 The initial deformation gradient is set to $\gamma(S_0,0)=1$, corresponding to an initially undeformed configuration. The initial calcium concentration is assumed to be spatially uniform, with $C(S_0,0)=C_{\mathrm{init}}$. The simulations are performed over the time interval $0\leq t\leq T_{\mathrm{final}}$. The diffusion coefficient is chosen so that the diffusion time over the structure, $L_0^2/D=100$, is shorter than the simulation time. Calcium entering at the root then reaches the tip within the simulation, so the root influx affects growth.
+The simulations use these dimensional values; the equivalent dimensionless groups of Section~\ref{sec:nondim} are listed in Table~\ref{tab:groups}.
 
 \subsubsection{Spatial Discretisation}
 Material in the growth region is stretched by a factor of approximately $e^{\Delta L/a}$, where $\Delta L=L(T_{\mathrm{final}})-L_0$ is the total growth. The reference length of the growth region therefore shrinks to approximately $a\,e^{-\Delta L/a}$, which a uniform reference grid cannot resolve over long simulations. The reference domain $0\leq S_0\leq L_0$ is therefore discretised with $N$ nodes $0=S_1<S_2<\cdots<S_N=L_0$, graded geometrically from the tip:

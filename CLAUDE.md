@@ -40,6 +40,7 @@ I am also working on a PDE model for the growth trajectory of dodder, balancing 
     - `solveTipModel.m` — 1-D tip-growth model with growth region `0 <= s <= a` (deformation gradient + calcium transport, finite volumes on a possibly non-uniform reference grid)
     - `solveLimitModel.m` — moving-boundary model, i.e. the `a -> 0` limit of the tip-growth model (conservative finite volumes for `q = L*c` on `xi = s/L`)
     - `gradedGrid.m` — reference grid graded towards the tip, to resolve the strongly stretched growth region
+    - `nondimensionalise.m` — converts physical parameters to the dimensionless model (lengths / `L0`, calcium / `Cinit`, time / `L0^2/D`); the drivers solve the dimensionless form
   - Driver scripts (each writes figures to a gitignored folder inside `matlab/`):
     - `tipGrowth1d.m` — tip-growth model; `model = 1` root calcium uptake, `model = 2` initial calcium reserve → `Model-1/`, `Model-2/`
     - `tipBoundaryCode1d.m` — moving-boundary model, with and without base influx, overlaid → `Moving-Boundary-Model/`

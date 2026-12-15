@@ -17,6 +17,8 @@
 % with f(C) = C/(Kc+C). kgamma and kc are rates for the whole growth
 % region: kgamma = a*kgamma and kc = a*kc of tipGrowth1d.m.
 %
+% The model is solved in dimensionless form (nondimensionalise.m).
+%
 % Both cases are solved and compared:
 %   Model 1: calcium influx JR at the base
 %   Model 2: no influx at the base (initial calcium reserve only)
@@ -25,7 +27,7 @@ clear;
 clc;
 close all;
 
-%% 1. PARAMETERS
+%% 1. PARAMETERS (physical)
 
 % Parameters of the finite-a tip growth model (tipGrowth1d.m)
 a_tip      = 10;     % Active growth region length
@@ -41,6 +43,15 @@ p.Cinit  = 1.0;               % Initial calcium concentration
 p.kgamma = a_tip*kgamma_tip;  % Tip growth velocity scale   (= 0.2)
 p.kc     = a_tip*kc_tip;      % Tip calcium removal flux    (= 0.5)
 p.Tfinal = 300;               % Final simulation time
+
+%% 1b. NON-DIMENSIONALISE
+% Lengths scaled by L0, calcium by Cinit, time by tau = L0^2/D. Results
+% below are dimensionless (initial length and calcium are 1); multiply by
+% scales.L0, scales.Cinit, scales.tau for physical units.
+
+[p, scales, groups] = nondimensionalise(p);
+fprintf('Dimensionless groups: Pe = %g, Lambda = %g, J = %g, kappa = %g, T = %g\n', ...
+    groups.Pe, groups.Lambda, groups.J, groups.kappa, groups.T);
 
 %% 2. SOLVE BOTH CASES
 
@@ -66,9 +77,9 @@ caseColors = [0 0.447 0.741; 0.850 0.325 0.098];
 %% 3. COMPARISON: LENGTH, TIP CALCIUM, GROWTH VELOCITY, TOTAL CALCIUM
 
 quantities = { ...
-    'L',            'Total length L(t)',          'Total_Length.pdf'; ...
-    'Ctip',         'Tip calcium C(0,t)',         'Calcium_at_Tip.pdf'; ...
-    'Ldot',         'Growth velocity dL/dt',      'Growth_Velocity.pdf'; ...
+    'L',            'Length \ell = L/L_0',        'Total_Length.pdf'; ...
+    'Ctip',         'Tip calcium c(0,t)',         'Calcium_at_Tip.pdf'; ...
+    'Ldot',         'Growth velocity d\ell/dt',   'Growth_Velocity.pdf'; ...
     'TotalCalcium', 'Total calcium',              'Total_Calcium.pdf'};
 
 for k = 1:size(quantities,1)
@@ -78,7 +89,7 @@ for k = 1:size(quantities,1)
         plot(sol{model}.t, sol{model}.(quantities{k,1}), ...
             lineStyles{model}, 'LineWidth',2, 'Color',caseColors(model,:));
     end
-    xlabel('Time');
+    xlabel('Time t/\tau');
     ylabel(quantities{k,2});
     title([quantities{k,2},' - Moving-Boundary Model']);
     legend(names,'Location','best');
@@ -101,10 +112,10 @@ for model = 1:2
     for j = 1:numSnapshots
         idx = indices(j);
         plot(S.xi*S.L(idx), S.c(:,idx), 'LineWidth',2, ...
-            'Color',colors(j,:), 'DisplayName',sprintf('t = %.0f',S.t(idx)));
+            'Color',colors(j,:), 'DisplayName',sprintf('t = %.2f',S.t(idx)));
     end
-    xlabel('Distance from tip s');
-    ylabel('Calcium concentration C');
+    xlabel('Distance from tip s/L_0');
+    ylabel('Calcium c = C/C_{init}');
     title(names{model});
     legend('Location','best');
     grid on;
@@ -119,9 +130,9 @@ for model = 1:2
     S = sol{model};
     figure;
     surf(S.t, S.xi, S.c, 'EdgeColor','none');
-    xlabel('Time');
-    ylabel('Computational coordinate \xi = s/L');
-    zlabel('Calcium concentration C');
+    xlabel('Time t/\tau');
+    ylabel('Computational coordinate \xi = s/\ell');
+    zlabel('Calcium c = C/C_{init}');
     title(names{model});
     colorbar;
     view(45,30);
@@ -136,8 +147,8 @@ for model = 1:2
     plot(sol{model}.t, sol{model}.BalanceResidual, lineStyles{model}, ...
         'LineWidth',1.5, 'Color',caseColors(model,:));
 end
-xlabel('Time');
-ylabel('d/dt total - (J_R - k_c f(C_{tip}))');
+xlabel('Time t/\tau');
+ylabel('d/dt total - (J - Pe \Lambda f(c_{tip}))');
 title('Calcium Balance Residual');
 legend(names,'Location','best');
 grid on;

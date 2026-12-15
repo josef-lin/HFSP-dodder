@@ -4,9 +4,9 @@ function S0 = gradedGrid(L0, a, DeltaL, hmax, ratio)
 % The growth region 0 <= s <= a is stretched by about exp(DeltaL/a), so
 % its reference length shrinks to about a*exp(-DeltaL/a), where DeltaL is
 % the total length gained. The first spacing is a tenth of that, and the
-% spacing grows by the factor `ratio` up to `hmax`.
+% spacing grows by the factor `ratio` up to `hmax` (default L0/400).
 
-if nargin < 4, hmax = 0.25; end
+if nargin < 4, hmax = L0/400; end
 if nargin < 5, ratio = 1.05; end
 
 h = min(hmax, a*exp(-DeltaL/a)/10);
